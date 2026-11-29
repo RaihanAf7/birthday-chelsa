@@ -1,400 +1,746 @@
 /* =========================================================
-   DESIGN SYSTEM & VARIABLES (BENTO LUXURY 3D DEPTH)
+   HBD — STYLE.CSS v2  "SCRAPBOOK"
+   Hanya file ini yang diubah. HTML & JS tetap sama persis.
+
+   Konsep : buku tempel (scrapbook) yang ceria
+   Warna  : bubblegum pink, matcha, butter, lilac + tinta ungu tua
+   Tipe   : Bricolage Grotesque (judul/UI), Caveat (tulisan tangan)
+   Bentuk : garis tebal, bayangan keras (tanpa blur), elemen sedikit miring
+   Layout : desktop = dua kolom (polaroid + judul | surat bergaris)
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@500;700&display=swap');
+
+/* =========================================================
+   TOKENS
    ========================================================= */
 :root {
-  --bg-gradient: linear-gradient(135deg, #fff0f3 0%, #fae1ed 50%, #f3c2d3 100%);
-  --surface: rgba(255, 255, 255, 0.82);
-  --surface-border: rgba(255, 255, 255, 0.7);
-  --text-main: #2b1b24;
-  --text-sub: #755c69;
-  --accent-pink: #ff4d79;
-  --accent-glow: rgba(255, 77, 121, 0.25);
-  --accent-gold: #d4af37;
-  --card-shadow: 
-    0 30px 60px rgba(180, 100, 130, 0.18),
-    0 10px 20px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color-scheme: light;
+
+  --ink: #231a2b;                 /* warna garis & teks tebal */
+  --hard: #231a2b;                /* warna bayangan keras */
+  --bg-base: #ffc6db;
+  --bg-gradient: #ffc6db;
+  --blob-1: #c4ea8a;              /* matcha */
+  --blob-2: #d8c8ff;              /* lilac */
+  --blob-3: #ffe58a;              /* butter */
+  --dots: rgba(35, 26, 43, 0.16);
+
+  --surface: #ffffff;
+  --surface-alt: #fff4f9;
+  --surface-border: rgba(35, 26, 43, 0.28);
+  --text-main: #231a2b;
+  --text-sub: #5b4866;
+  --accent-pink: #ff3d8b;
+  --accent-glow: rgba(165, 214, 100, 0.65);   /* dipakai tombol "Pesan Kecil" → hijau matcha */
+  --accent-gold: #e2a900;
+
+  --c-pink: #ff9cc4;
+  --c-matcha: #b8e27c;
+  --c-butter: #ffe27a;
+  --c-lilac: #d4c4ff;
+
+  --paper: #ffffff;
+  --paper-rule: rgba(90, 130, 220, 0.30);
+  --paper-margin: rgba(255, 61, 139, 0.65);
+
+  --bd: 3px solid var(--ink);
+  --ease-spring: cubic-bezier(0.34, 1.7, 0.5, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-display: 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
 }
 
 [data-theme="dark"] {
-  --bg-gradient: linear-gradient(135deg, #180c14 0%, #11070e 50%, #090307 100%);
-  --surface: rgba(28, 15, 24, 0.82);
-  --surface-border: rgba(255, 255, 255, 0.1);
-  --text-main: #fcf2f6;
-  --text-sub: #c7a4b4;
-  --accent-pink: #ff658e;
-  --accent-glow: rgba(255, 101, 142, 0.3);
-  --accent-gold: #f3ce70;
-  --card-shadow: 
-    0 30px 60px rgba(0, 0, 0, 0.6),
-    0 10px 20px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+
+  --ink: #f2e7ff;
+  --hard: #ff7ab0;
+  --bg-base: #170f22;
+  --bg-gradient: #170f22;
+  --blob-1: #1f3d2b;
+  --blob-2: #34205a;
+  --blob-3: #4a2340;
+  --dots: rgba(242, 231, 255, 0.10);
+
+  --surface: #261a36;
+  --surface-alt: #2f2142;
+  --surface-border: rgba(242, 231, 255, 0.30);
+  --text-main: #fff4fb;
+  --text-sub: #cdb8dc;
+  --accent-pink: #ff7ab0;
+  --accent-glow: rgba(165, 214, 100, 0.40);
+  --accent-gold: #ffd36b;
+
+  --paper: #2a1d3a;
+  --paper-rule: rgba(242, 231, 255, 0.12);
+  --paper-margin: rgba(255, 122, 176, 0.65);
 }
 
 /* =========================================================
-   RESET & BASE LAYOUT
+   RESET & BASE
    ========================================================= */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-display);
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-pink) transparent;
+}
+
+::selection { background: var(--c-butter); color: #231a2b; }
+
+:focus-visible {
+  outline: 3px dashed var(--accent-pink);
+  outline-offset: 4px;
 }
 
 body {
-  background: var(--bg-gradient);
-  background-attachment: fixed;
+  background: var(--bg-base);
   color: var(--text-main);
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center !important;
-  padding: 85px 16px 30px !important;
+  padding: 104px 16px 120px !important;
   position: relative;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* BACKGROUND PARTIKEL ESTETIK HALUS */
+/* Bentuk datar besar di latar (tanpa blur, sengaja tegas) */
 body::before {
-  content: "🌸 💖 ✨ 🌸 💖 ✨ 🌸";
+  content: "";
   position: fixed;
-  top: -5%;
-  left: 0;
-  width: 100%;
-  height: 110%;
-  font-size: 1.6rem;
-  letter-spacing: 90px;
-  line-height: 4;
-  opacity: 0.12;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
-  animation: floatBackground 25s linear infinite;
+  background:
+    radial-gradient(circle at 6% 34%, var(--blob-1) 0 150px, transparent 151px),
+    radial-gradient(circle at 96% 68%, var(--blob-2) 0 190px, transparent 191px),
+    radial-gradient(circle at 78% 10%, var(--blob-3) 0 80px, transparent 81px),
+    radial-gradient(circle at 18% 92%, var(--blob-3) 0 64px, transparent 65px);
 }
 
-@keyframes floatBackground {
-  0% { transform: translateY(-30px) rotate(0deg); }
-  100% { transform: translateY(100vh) rotate(360deg); }
+/* Pola titik ala buku catatan */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dots) 1.6px, transparent 1.8px);
+  background-size: 24px 24px;
 }
 
 body.center-locked-page {
   height: 100vh;
+  height: 100dvh;
   padding: 0 16px !important;
   align-items: center !important;
   overflow: hidden;
 }
 
 /* =========================================================
-   TOP NAVBAR (FLOATING PILL DESIGN)
+   NAVBAR — bar penuh di atas layar
    ========================================================= */
 .top-nav-fixed {
   position: fixed;
-  top: 15px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 92%;
-  max-width: 540px;
-  height: 56px;
+  top: 0;
+  left: 0;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  height: 68px;
   z-index: 999;
-  background: var(--surface);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--surface-border);
-  border-radius: 50px;
+  background: var(--c-matcha);
+  border-bottom: var(--bd);
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  padding: 0 max(14px, calc((100vw - 1060px) / 2));
+  box-shadow: 0 5px 0 var(--hard);
+  animation: barDown 0.6s var(--ease-out) backwards;
+}
+
+@keyframes barDown {
+  from { transform: translateY(-100%); }
 }
 
 .top-nav {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  top: 16px;
+  right: 16px;
   z-index: 100;
   display: flex;
+  align-items: center;
   gap: 10px;
 }
 
 .nav-left, .nav-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .icon-btn {
-  background: transparent;
-  border: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: var(--bd);
+  background: var(--c-butter);
+  color: #231a2b;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 1.1rem;
   cursor: pointer;
-  color: var(--text-main);
-  transition: all 0.25s ease;
+  box-shadow: 3px 3px 0 var(--hard);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s ease;
 }
 
 .nav-btn {
-  background: rgba(255, 77, 121, 0.08);
-  border: none;
-  padding: 6px 14px;
-  border-radius: 30px;
-  color: var(--accent-pink);
+  background: #fff;
+  color: #231a2b;
+  border: var(--bd);
+  padding: 9px 16px;
+  border-radius: 14px;
   text-decoration: none;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.85rem;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--hard);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s ease;
 }
 
-.nav-btn:hover, .icon-btn:hover {
-  background: var(--accent-pink);
-  color: #fff;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .nav-btn:hover, .icon-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--hard);
+    background-color: var(--c-pink);
+  }
+}
+
+.nav-btn:active, .icon-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--hard);
+}
+
+/* Tombol .nav-btn di dalam kartu (Pesan Kecil / Lempar Bunga) */
+.app-card .nav-btn {
+  padding: 13px 22px;
+  font-size: 0.95rem;
+  border-radius: 16px;
+  border-width: 3px;
+  border-style: solid;
+  border-color: var(--ink);
+  color: #231a2b;
+}
+
+@media (hover: hover) {
+  .app-card .nav-btn:hover { background: var(--c-pink) !important; }
 }
 
 /* =========================================================
-   MAIN APP CARD (BENTO LUXURY 3D DEPTH)
+   KARTU UTAMA — kertas tebal bergaris, sedikit miring di halaman kunci
    ========================================================= */
 .app-card {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 540px;
+  max-width: 520px;
   background: var(--surface);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border: 1px solid var(--surface-border);
-  border-radius: 36px;
-  padding: 40px 28px;
-  box-shadow: var(--card-shadow);
+  border: var(--bd);
+  border-radius: 30px;
+  padding: 40px 30px 32px;
+  box-shadow: 10px 10px 0 var(--hard);
   text-align: center;
   margin: 0 auto !important;
-  transform: translateY(0);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  animation: cardPopup 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.app-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 
-    0 35px 70px rgba(180, 100, 130, 0.25),
-    0 15px 25px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+body.center-locked-page .app-card {
+  transform: rotate(-1.2deg);
+  animation: cardDrop 0.8s var(--ease-spring) backwards;
 }
 
-@keyframes cardPopup {
-  from { opacity: 0; transform: scale(0.94) translateY(25px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+@keyframes cardDrop {
+  from { opacity: 0; transform: translateY(-50px) rotate(4deg); }
 }
+
+/* Stiker bulat di pojok kartu halaman kunci */
+body.center-locked-page .app-card::after {
+  content: "✿";
+  position: absolute;
+  top: -26px;
+  right: -20px;
+  width: 68px;
+  height: 68px;
+  border: var(--bd);
+  border-radius: 50%;
+  background: var(--c-pink);
+  color: #231a2b;
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 4px 4px 0 var(--hard);
+  animation: spin 14s linear infinite;
+}
+body.center-locked-page .app-card:has(.numpad)::after { content: "🔒"; animation: none; transform: rotate(10deg); background: var(--c-butter); }
+body.center-locked-page .app-card:has(.timer-grid)::after { content: "🎁"; animation: none; transform: rotate(10deg); background: var(--c-lilac); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
 
 h1.title-serif {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-display);
   font-size: 2.3rem;
-  font-weight: 600;
-  line-height: 1.15;
-  margin-bottom: 6px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  margin-bottom: 12px;
   color: var(--text-main);
+  text-wrap: balance;
 }
 
 p.subtitle {
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1.2;
   color: var(--text-sub);
-  font-size: 0.88rem;
-  margin-bottom: 18px;
+  max-width: 40ch;
+  margin: 0 auto 20px;
 }
 
 /* =========================================================
-   PIN / LOCK SCREEN
+   LOCK SCREEN
    ========================================================= */
 .pin-display {
   display: flex;
   justify-content: center;
   gap: 12px;
-  margin: 18px 0 24px;
+  margin: 22px 0 26px;
 }
 
 .pin-dot {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 2px solid var(--accent-pink);
-  background: transparent;
-  transition: all 0.2s ease;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: var(--bd);
+  background: var(--surface);
+  transition: transform 0.35s var(--ease-spring), background-color 0.15s ease;
 }
 
 .pin-dot.filled {
   background: var(--accent-pink);
-  box-shadow: 0 0 12px var(--accent-glow);
-  transform: scale(1.15);
+  transform: translateY(-5px) rotate(8deg);
+  box-shadow: 0 4px 0 var(--hard);
 }
 
 .numpad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  max-width: 250px;
+  gap: 12px;
+  max-width: 290px;
   margin: 0 auto;
 }
 
 .num-btn {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid var(--surface-border);
-  color: var(--text-main);
-  font-size: 1.15rem;
-  font-weight: 600;
-  padding: 14px 0;
-  border-radius: 16px;
+  height: 62px;
+  padding: 0;
+  background: #fff;
+  color: #231a2b;
+  border: var(--bd);
+  border-radius: 18px;
+  font-size: 1.5rem;
+  font-weight: 800;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: 0 5px 0 var(--hard);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.num-btn:nth-child(10) { background: var(--c-butter); font-size: 1.2rem; }
+.num-btn:nth-child(12) { background: var(--c-matcha); }
+
+@media (hover: hover) {
+  .num-btn:hover { background-color: var(--c-pink); }
+  .num-btn:nth-child(10):hover { background-color: var(--c-butter); filter: brightness(1.05); }
+  .num-btn:nth-child(12):hover { background-color: var(--c-matcha); filter: brightness(1.05); }
 }
 
 .num-btn:active {
-  transform: scale(0.92);
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--hard);
   background: var(--accent-pink);
-  color: #fff;
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-6px); }
-  40%, 80% { transform: translateX(6px); }
+  0%, 100% { transform: rotate(-1.2deg) translateX(0); }
+  20%, 60% { transform: rotate(-1.2deg) translateX(-10px); }
+  40%, 80% { transform: rotate(-1.2deg) translateX(10px); }
 }
-.shake { animation: shake 0.35s ease-in-out; }
+.shake, .app-card.shake { animation: shake 0.38s ease-in-out; }
 
 /* =========================================================
-   COUNTDOWN TIMER
+   COUNTDOWN
    ========================================================= */
+.app-card:has(.timer-grid) { text-align: left; max-width: 560px; }
+.app-card:has(.timer-grid) p.subtitle { margin-left: 0; }
+
 .timer-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 20px 0;
+  gap: 12px;
+  margin: 26px 0 30px;
 }
 
 .time-box {
-  background: rgba(255, 255, 255, 0.4);
-  border: 1px solid var(--surface-border);
-  padding: 12px 4px;
-  border-radius: 16px;
+  padding: 16px 2px 12px;
+  border: var(--bd);
+  border-radius: 20px;
+  text-align: center;
+  color: #231a2b;
+  box-shadow: 5px 5px 0 var(--hard);
+}
+
+.time-box:nth-child(1) { background: var(--c-pink);   transform: rotate(-3deg); }
+.time-box:nth-child(2) { background: var(--c-matcha); transform: rotate(2deg); }
+.time-box:nth-child(3) { background: var(--c-butter); transform: rotate(-2deg); }
+.time-box:nth-child(4) { background: var(--c-lilac);  transform: rotate(3deg); animation: tickPop 1s ease-in-out infinite; }
+
+@keyframes tickPop {
+  0%, 100% { transform: rotate(3deg) scale(1); }
+  50%      { transform: rotate(3deg) scale(1.06); }
 }
 
 .time-box .num {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--accent-pink);
   display: block;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #231a2b;
 }
 
 .time-box .label {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-sub);
-  margin-top: 2px;
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #231a2b;
 }
 
 /* =========================================================
-   AVATAR & WISHES CARD (BENTO STYLE)
+   TOMBOL UTAMA — tombol stiker
    ========================================================= */
+.btn-primary {
+  width: 100%;
+  padding: 17px 20px;
+  border: var(--bd);
+  border-radius: 18px;
+  background: var(--c-matcha);
+  color: #231a2b;
+  font-size: 1.02rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 var(--hard);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .btn-primary:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 var(--hard);
+    background: var(--c-pink);
+  }
+}
+
+.btn-primary:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--hard);
+}
+
+/* =========================================================
+   HALAMAN UTAMA — polaroid, judul, surat
+   ========================================================= */
+.app-card:has(.wishes-card) {
+  text-align: left;
+  max-width: 560px;
+  background: var(--surface);
+}
+
+/* Polaroid yang ditempel miring */
 .avatar-container {
   position: relative;
-  width: 110px;
-  height: 110px;
-  margin: 0 auto 16px;
+  width: 240px;
+  height: auto;
+  margin: 10px 0 36px 6px;
+  padding: 12px 12px 60px;
+  background: #fff;
+  border: var(--bd);
+  border-radius: 8px;
+  box-shadow: 8px 8px 0 var(--hard);
+  transform: rotate(-4deg);
+  animation: polaroidDrop 0.9s var(--ease-spring) 0.1s backwards;
+}
+
+@keyframes polaroidDrop {
+  from { opacity: 0; transform: translateY(-70px) rotate(-16deg); }
+}
+
+/* Selotip */
+.avatar-container::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 104px;
+  height: 32px;
+  background: rgba(196, 234, 138, 0.88);
+  border: 2px solid rgba(35, 26, 43, 0.25);
+  transform: translateX(-50%) rotate(4deg);
+}
+
+/* Hiasan di bagian bawah polaroid */
+.avatar-container::after {
+  content: "✿ ♡ ✿";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #ff3d8b;
 }
 
 .avatar-img {
+  display: block;
   width: 100%;
-  height: 100%;
-  border-radius: 50%;
+  height: auto;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  border: 3px solid #fff;
-  box-shadow: 0 10px 25px var(--accent-glow);
+  object-position: 50% 28%;
+  border-radius: 3px;
+  border: 2px solid #231a2b;
+  box-shadow: none;
 }
 
-.wishes-card {
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid var(--surface-border);
-  border-radius: 20px;
-  padding: 20px;
+.app-card:has(.wishes-card) h1.title-serif {
+  font-size: clamp(2.1rem, 9.2vw, 3rem);
+  line-height: 0.95;
+  margin-bottom: 16px;
+}
+
+/* Nama diberi stabilo hijau */
+h1.title-serif i {
+  font-style: normal;
+  color: #231a2b !important;
+  padding: 0 0.12em;
+  margin-left: -0.12em;
+  background: linear-gradient(transparent 52%, var(--c-matcha) 52%, var(--c-matcha) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-theme="dark"] h1.title-serif i { color: var(--text-main) !important; background: linear-gradient(transparent 52%, #3d7a4f 52%, #3d7a4f 92%, transparent 92%); }
+
+.app-card:has(.wishes-card) p.subtitle {
+  margin: 0 0 22px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent-pink);
+  transform: rotate(-2deg);
+  transform-origin: left center;
+}
+
+/* Surat di kertas buku bergaris + garis margin */
+.app-card .wishes-card {
+  max-height: min(62vh, 560px);
+  margin: 0 0 28px;
+  padding: 32px 22px 32px 62px;
+  border: var(--bd);
+  border-radius: 18px;
   text-align: left;
-  line-height: 1.75;
-  font-size: 0.88rem;
-  margin: 18px 0;
-  max-height: 260px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  box-shadow: 8px 8px 0 var(--hard);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, transparent 46px, var(--paper-margin) 46px, var(--paper-margin) 48px, transparent 48px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--paper-rule) 31px, var(--paper-rule) 32px);
+  background-attachment: local;
+  animation: paperUp 0.8s var(--ease-out) 0.35s backwards;
 }
 
-.wishes-card::-webkit-scrollbar {
-  width: 4px;
+@keyframes paperUp {
+  from { opacity: 0; transform: translateY(40px) rotate(1.5deg); }
 }
+
+.wishes-card p {
+  font-family: var(--font-hand);
+  font-size: 1.42rem;
+  font-weight: 500;
+  line-height: 32px;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+.wishes-card::-webkit-scrollbar { width: 14px; }
+.wishes-card::-webkit-scrollbar-track { background: transparent; }
 .wishes-card::-webkit-scrollbar-thumb {
-  background: var(--accent-pink);
+  background: var(--c-pink);
+  border: 3px solid var(--ink);
   border-radius: 10px;
 }
 
-.btn-primary {
-  width: 100%;
-  padding: 14px;
-  border: none;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--accent-pink) 0%, #ff2a5f 100%);
-  color: white;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 8px 20px var(--accent-glow);
-  transition: transform 0.2s ease, opacity 0.2s ease;
+/* Baris tombol di halaman utama */
+.app-card:has(.wishes-card) > div[style*="display: flex"] { justify-content: flex-start !important; gap: 14px !important; }
+
+/* Kotak balasan */
+.app-card .reply-box {
+  padding: 22px 20px 20px;
+  border: var(--bd);
+  border-radius: 22px;
+  background: var(--c-lilac);
+  box-shadow: 6px 6px 0 var(--hard);
 }
 
-.btn-primary:hover {
-  opacity: 0.95;
-  transform: translateY(-2px);
+.reply-box label { color: #231a2b !important; font-size: 1rem !important; line-height: 1.35; }
+
+.reply-box textarea {
+  border: var(--bd) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  color: #231a2b !important;
+  font-family: var(--font-hand) !important;
+  font-size: 1.35rem !important;
+  line-height: 1.25;
+  box-shadow: 3px 3px 0 var(--hard) !important;
+}
+
+.reply-box textarea::placeholder { color: #7a6a86; }
+
+.reply-box textarea:focus {
+  border-color: #ff3d8b !important;
+  box-shadow: 5px 5px 0 #ff3d8b !important;
+}
+
+.app-card .reply-box .btn-primary { background: var(--c-matcha) !important; box-shadow: 5px 5px 0 var(--hard) !important; }
+@media (hover: hover) { .app-card .reply-box .btn-primary:hover { background: var(--c-pink) !important; box-shadow: 8px 8px 0 var(--hard) !important; } }
+
+.app-card footer { color: var(--text-sub) !important; }
+
+/* ===== Layout desktop: dua kolom ===== */
+@media (min-width: 900px) {
+  .app-card:has(.wishes-card) {
+    max-width: 1060px;
+    padding: 56px 52px 40px;
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+    column-gap: 60px;
+    border-radius: 36px;
+  }
+
+  .app-card:has(.wishes-card) > .avatar-container   { grid-column: 1; grid-row: 1; justify-self: start; width: 260px; }
+  .app-card:has(.wishes-card) > h1.title-serif      { grid-column: 1; grid-row: 2; font-size: 3.1rem; }
+  .app-card:has(.wishes-card) > p.subtitle          { grid-column: 1; grid-row: 3; }
+  .app-card:has(.wishes-card) > div[style*="display: flex"] { grid-column: 1; grid-row: 4; margin-bottom: 0 !important; flex-direction: column; align-items: flex-start; }
+  .app-card:has(.wishes-card) > .wishes-card        { grid-column: 2; grid-row: 1 / 6; align-self: start; max-height: 700px; margin-top: 6px; }
+  .app-card:has(.wishes-card) > .reply-box          { grid-column: 1 / -1; grid-row: 6; margin-top: 44px !important; }
+  .app-card:has(.wishes-card) > footer              { grid-column: 1 / -1; grid-row: 7; }
+
+  .reply-box .btn-primary { width: auto; min-width: 320px; }
 }
 
 /* =========================================================
-   GALLERY & MEDIA MASONRY
+   MEMORIES — papan tempel foto
    ========================================================= */
 .memory-card-wide {
-  max-width: 680px;
+  max-width: 1040px;
+  text-align: left;
 }
+
+.memory-card-wide h1.title-serif { font-size: clamp(2.6rem, 9vw, 4rem); }
+.memory-card-wide p.subtitle { margin-left: 0; }
+
 
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   grid-auto-flow: dense;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 18px;
+  margin-top: 30px;
+  padding: 6px;
 }
 
 .gallery-item {
   position: relative;
+  isolation: isolate;
   aspect-ratio: 1 / 1;
+  border: var(--bd);
   border-radius: 14px;
   overflow: hidden;
   cursor: pointer;
-  border: 1px solid var(--surface-border);
-  transition: transform 0.25s ease;
-  transform: translateZ(0);
+  background: var(--c-lilac);
+  box-shadow: 5px 5px 0 var(--hard);
+  transform: rotate(var(--r, 0deg)) translateZ(0);
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.25s ease;
+  animation: tileIn 0.6s var(--ease-spring) backwards;
+}
+
+.gallery-item:nth-child(3n+1) { --r: -1.6deg; }
+.gallery-item:nth-child(3n+2) { --r: 1.2deg; }
+.gallery-item:nth-child(3n)   { --r: -0.5deg; }
+.gallery-item:nth-child(5n+2) { background: var(--c-pink); }
+.gallery-item:nth-child(5n+3) { background: var(--c-matcha); }
+.gallery-item:nth-child(5n+4) { background: var(--c-butter); }
+
+.gallery-item:nth-child(1) { animation-delay: 0.15s; }
+.gallery-item:nth-child(2) { animation-delay: 0.22s; }
+.gallery-item:nth-child(3) { animation-delay: 0.29s; }
+.gallery-item:nth-child(4) { animation-delay: 0.36s; }
+.gallery-item:nth-child(5) { animation-delay: 0.43s; }
+.gallery-item:nth-child(6) { animation-delay: 0.50s; }
+.gallery-item:nth-child(n+7) { animation-delay: 0.55s; }
+
+@keyframes tileIn {
+  from { opacity: 0; transform: translateY(30px) rotate(calc(var(--r, 0deg) * -4)) scale(0.88); }
 }
 
 .gallery-item img,
 .gallery-item video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.gallery-item:hover {
-  transform: scale(1.03);
-  z-index: 5;
+.video-item { background: var(--ink); }
+
+@media (hover: hover) {
+  .gallery-item:hover {
+    transform: rotate(0deg) scale(1.05) translateZ(0);
+    z-index: 6;
+    box-shadow: 9px 9px 0 var(--hard);
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; transform: translateY(0); }
 }
 
 .grid-wide { grid-column: span 2; aspect-ratio: 2 / 1; }
@@ -403,79 +749,136 @@ p.subtitle {
 
 .gallery-overlay {
   position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  color: white;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  padding: 7px 10px;
+  border: 2px solid #231a2b;
+  border-radius: 10px;
+  background: var(--c-butter);
+  color: #231a2b;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.3s var(--ease-spring);
+  pointer-events: none;
+}
+
+.gallery-item.video-item::after {
+  content: "▶";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border: 3px solid #231a2b;
+  border-radius: 50%;
+  background: var(--c-pink);
+  color: #231a2b;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  padding-left: 3px;
+  font-size: 0.85rem;
+  box-shadow: 3px 3px 0 #231a2b;
+  pointer-events: none;
 }
-
-.gallery-item:hover .gallery-overlay { opacity: 1; }
 
 .video-badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  font-size: 0.58rem;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 10px;
-  z-index: 2;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  padding: 3px 9px;
+  border: 2px solid #231a2b;
+  border-radius: 999px;
+  background: var(--c-matcha);
+  color: #231a2b;
+  font-size: 0.66rem;
+  font-weight: 800;
 }
 
 /* =========================================================
-   FLOATING AUDIO PLAYER
+   PLAYER MUSIK — bar di tengah bawah layar
    ========================================================= */
 .audio-player-float {
   position: fixed;
-  bottom: 16px;
-  right: 16px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   z-index: 100;
-  background: var(--surface);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--surface-border);
-  border-radius: 40px;
-  padding: 5px 14px 5px 5px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   display: flex;
   align-items: center;
-  gap: 10px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+  gap: 14px;
+  padding: 8px 22px 8px 8px;
+  background: var(--c-butter);
+  border: var(--bd);
+  border-radius: 20px;
+  box-shadow: 5px 5px 0 var(--hard);
+  animation: playerUp 0.7s var(--ease-spring) 0.5s backwards;
+}
+
+@keyframes playerUp {
+  from { transform: translate(-50%, 140%); }
 }
 
 .play-btn-circle {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: var(--bd);
+  border-radius: 14px;
   background: var(--accent-pink);
-  color: white;
-  border: none;
+  color: #231a2b;
+  font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 10px var(--accent-glow);
+  box-shadow: 0 3px 0 var(--hard);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.track-info { text-align: left; }
-.track-title { font-size: 0.75rem; font-weight: 600; color: var(--text-main); display: block; }
-.track-artist { font-size: 0.62rem; color: var(--text-sub); }
+.play-btn-circle:active { transform: translateY(3px); box-shadow: 0 0 0 var(--hard); }
+
+.track-info { text-align: left; min-width: 0; }
+
+.track-title {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #231a2b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-artist {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: 1.1rem;
+  line-height: 1;
+  color: #5b4866;
+}
 
 /* =========================================================
-   LIGHTBOX & MODALS
+   LIGHTBOX & MODAL
    ========================================================= */
 .lightbox-modal, .modal-overlay, .notice-modal-overlay {
   position: fixed !important;
   inset: 0 !important;
   z-index: 99999 !important;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(10px);
+  background-color: rgba(35, 26, 43, 0.88);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1.6px, transparent 1.8px);
+  background-size: 24px 24px;
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
@@ -490,164 +893,219 @@ p.subtitle {
 }
 
 .lightbox-content {
-  max-width: 85vw !important;
-  max-height: 75vh !important;
-  border-radius: 16px;
+  max-width: min(92vw, 980px) !important;
+  max-height: 80vh !important;
+  border: 4px solid #fff;
+  border-radius: 14px;
   object-fit: contain;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  background: #000;
+  box-shadow: 10px 10px 0 var(--accent-pink);
+  transform: scale(0.85) rotate(-2deg);
+  transition: transform 0.5s var(--ease-spring);
 }
+
+.lightbox-modal.active .lightbox-content { transform: scale(1) rotate(0); }
 
 .lightbox-close {
   position: fixed !important;
-  top: 20px !important;
-  right: 22px !important;
-  color: #fff;
-  font-size: 2.2rem;
-  cursor: pointer;
+  top: max(16px, env(safe-area-inset-top)) !important;
+  right: 16px !important;
   z-index: 100000 !important;
+  width: 50px;
+  height: 50px;
+  border: 3px solid #231a2b;
+  border-radius: 14px;
+  background: var(--c-pink);
+  color: #231a2b;
+  font-size: 2rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #fff;
+  transition: transform 0.2s var(--ease-spring);
 }
 
+@media (hover: hover) { .lightbox-close:hover { transform: rotate(8deg) scale(1.08); } }
+.lightbox-close:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #fff; }
+
 .modal-card, .notice-modal-card {
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: 24px;
-  padding: 28px 20px;
-  max-width: 340px;
+  position: relative;
+  background: var(--c-butter);
+  color: #231a2b;
+  border: var(--bd);
+  border-radius: 26px;
+  padding: 34px 26px 26px;
+  max-width: 360px;
   width: 90%;
   text-align: center;
-  box-shadow: var(--card-shadow);
-  backdrop-filter: blur(20px);
+  box-shadow: 8px 8px 0 var(--hard);
+  transform: translateY(40px) rotate(4deg) scale(0.9);
+  transition: transform 0.55s var(--ease-spring);
+}
+
+.modal-overlay.active .modal-card,
+.notice-modal-overlay.active .notice-modal-card { transform: translateY(0) rotate(-1.5deg) scale(1); }
+
+.notice-modal-card h3, .notice-modal-card p, .notice-modal-card strong { color: #231a2b !important; }
+
+.modal-icon { font-size: 3rem; line-height: 1; margin-bottom: 8px; }
+.modal-overlay.active .modal-icon { animation: wiggle 2.4s ease-in-out infinite; }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-8deg); }
+  50%      { transform: rotate(8deg) translateY(-4px); }
 }
 
 .modal-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.7rem;
-  color: var(--text-main);
-  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #231a2b;
+  margin-bottom: 10px;
 }
 
 .modal-text {
-  font-size: 0.88rem;
-  color: var(--text-sub);
-  line-height: 1.6;
-  margin-bottom: 20px;
+  font-size: 1rem;
+  color: #3b2c47;
+  line-height: 1.55;
+  margin-bottom: 22px;
 }
 
 /* =========================================================
-   SPOTIFY INPUT & PLAYLISTS
+   PLAYLIST
    ========================================================= */
 .playlist-input-card {
-  background: rgba(255, 255, 255, 0.3);
-  border: 1px solid var(--surface-border);
-  border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 18px;
+  background: var(--c-lilac);
+  border: var(--bd);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 20px;
   text-align: left;
+  box-shadow: 5px 5px 0 var(--hard);
 }
 
-.input-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  margin-bottom: 6px;
-  display: block;
-}
-
-.input-group {
-  display: flex;
-  gap: 8px;
-}
+.input-label { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; display: block; color: #231a2b; }
+.input-group { display: flex; gap: 8px; }
 
 .input-group input {
   flex: 1;
-  padding: 10px 12px;
+  padding: 12px 14px;
+  border: var(--bd);
   border-radius: 12px;
-  border: 1px solid var(--surface-border);
-  background: var(--surface);
-  color: var(--text-main);
-  font-size: 0.82rem;
+  background: #fff;
+  color: #231a2b;
+  font-size: 0.9rem;
   outline: none;
 }
 
 .btn-primary-small {
-  padding: 10px 16px;
-  border: none;
+  padding: 12px 18px;
+  border: var(--bd);
   border-radius: 12px;
-  background: var(--accent-pink);
-  color: white;
-  font-size: 0.82rem;
-  font-weight: 600;
+  background: var(--c-matcha);
+  color: #231a2b;
+  font-size: 0.9rem;
+  font-weight: 800;
   cursor: pointer;
+  box-shadow: 3px 3px 0 var(--hard);
+}
+.btn-primary-small:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--hard); }
+
+.playlists-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 18px; }
+
+.app-card .spotify-embed-card {
+  background: var(--c-lilac) !important;
+  border: var(--bd) !important;
+  border-radius: 22px !important;
+  padding: 14px !important;
+  box-shadow: 7px 7px 0 var(--hard);
+  transform: rotate(-0.6deg);
 }
 
-.playlists-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  margin-top: 12px;
+.spotify-embed-card iframe { border-radius: 14px !important; }
+
+.spotify-embed-card a {
+  background: var(--c-matcha) !important;
+  color: #231a2b !important;
+  border: var(--bd);
+  border-radius: 14px !important;
+  padding: 13px !important;
+  font-size: 0.92rem !important;
+  font-weight: 800 !important;
+  box-shadow: 4px 4px 0 var(--hard) !important;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s ease;
 }
 
-.spotify-embed-card {
-  position: relative;
-  border-radius: 16px;
-  overflow: hidden;
+@media (hover: hover) {
+  .spotify-embed-card a:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--hard) !important; background: var(--c-pink) !important; }
 }
+.spotify-embed-card a:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--hard) !important; }
 
 .remove-playlist-btn {
   position: absolute;
   top: 10px;
   right: 10px;
   z-index: 10;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.7);
-  color: #fff;
-  border: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #231a2b;
+  border-radius: 10px;
+  background: var(--c-pink);
+  color: #231a2b;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 /* =========================================================
-   MOBILE RESPONSIVENESS (PERFECT FOR HP)
+   MOBILE
    ========================================================= */
 @media (max-width: 480px) {
-  body {
-    padding: 75px 12px 25px !important;
-  }
+  body { padding: 92px 12px 112px !important; }
+  body.center-locked-page { padding: 0 14px !important; }
 
-  .top-nav-fixed {
-    width: 94%;
-    height: 52px;
-    top: 10px;
-    padding: 0 12px;
-  }
+  .top-nav-fixed { height: 62px; padding: 0 10px; gap: 8px; }
+  .top-nav { top: 12px; right: 12px; gap: 8px; }
+  .nav-btn { padding: 8px 12px; font-size: 0.8rem; }
 
-  .app-card {
-    padding: 24px 16px;
-    border-radius: 26px;
-  }
+  .app-card { padding: 34px 20px 26px; border-radius: 26px; box-shadow: 7px 7px 0 var(--hard); }
 
-  h1.title-serif {
-    font-size: 1.95rem;
-  }
+  h1.title-serif { font-size: 2.05rem; }
 
-  .avatar-container {
-    width: 95px;
-    height: 95px;
-    margin-bottom: 12px;
-  }
+  .avatar-container { width: 210px; margin-bottom: 32px; padding-bottom: 54px; }
 
-  .gallery-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+  .app-card .wishes-card {
+    padding: 26px 14px 26px 54px;
+    max-height: min(60vh, 520px);
+    background-image:
+      linear-gradient(90deg, transparent 38px, var(--paper-margin) 38px, var(--paper-margin) 40px, transparent 40px),
+      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--paper-rule) 31px, var(--paper-rule) 32px);
   }
+  .wishes-card p { font-size: 1.32rem; }
 
-  .audio-player-float {
-    bottom: 12px;
-    right: 12px;
-    padding: 4px 12px 4px 4px;
+  .time-box .num { font-size: 1.9rem; }
+  .timer-grid { gap: 8px; }
+
+  .gallery-grid { grid-template-columns: repeat(3, 1fr); gap: 11px; }
+  .gallery-item { border-width: 2.5px; border-radius: 11px; box-shadow: 3px 3px 0 var(--hard); }
+
+  .audio-player-float { gap: 10px; padding: 6px 16px 6px 6px; }
+}
+
+/* =========================================================
+   KURANGI GERAKAN
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
