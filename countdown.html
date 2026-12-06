@@ -4,100 +4,158 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Counting Down...</title>
-  
+
   <script>
     if (sessionStorage.getItem('unlocked') !== 'true') {
       window.location.replace("lock.html");
     }
   </script>
+  <script src="script.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
 
-  <!-- CSS TAMBAHAN UNTUK LAYAR INTRO CINEMATIC -->
   <style>
+    /* =====================================================
+       INTRO — foto "dicuci" di dalam cincin progress, daftar centang, hati naik
+       (hanya transform/opacity yang dianimasikan)
+       ===================================================== */
     .intro-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 999999;
-      background: radial-gradient(circle at 50% 50%, #2b1b24 0%, #12070f 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
+      position: fixed; inset: 0; z-index: 999999; overflow: hidden;
+      background:
+        radial-gradient(60% 50% at 50% 38%, var(--aurora-2), transparent 72%),
+        radial-gradient(50% 45% at 85% 90%, var(--aurora-1), transparent 70%),
+        var(--bg-base);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity .5s ease;
+    }
+    .intro-overlay.active { opacity: 1; pointer-events: auto; }
+
+    .intro-overlay > * { position: relative; z-index: 2; }
+
+    .intro-eyebrow {
+      font-size: .72rem; font-weight: 700; letter-spacing: .38em; text-transform: uppercase;
+      color: var(--text-sub); padding-left: .38em;
+      opacity: 0; transform: translateY(-10px);
+    }
+    .intro-overlay.active .intro-eyebrow { animation: iUp .8s var(--ease-out) .2s forwards; }
+
+    /* foto + cincin */
+    .intro-photo-wrap {
+      position: relative; width: 224px; height: 224px; margin: 6px 0 4px;
+      opacity: 0; transform: scale(.7);
+    }
+    .intro-overlay.active .intro-photo-wrap { animation: iPop .9s var(--ease-spring) .35s forwards; }
+
+    .intro-photo-wrap::before { /* cahaya */
+      content: ""; position: absolute; inset: 14px; border-radius: 50%; z-index: -1;
+      background: var(--rose-400); filter: blur(30px); opacity: .45;
+      animation: glowPulse 3.2s ease-in-out infinite;
+    }
+    .intro-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .intro-ring circle { fill: none; stroke-width: 5; }
+    .ring-bg { stroke: var(--accent-glow); }
+    .ring-fg { stroke: url(#ringGrad); stroke-linecap: round; stroke-dasharray: 641; stroke-dashoffset: 641; }
+
+    .intro-photo {
+      --dev: 0;
+      position: absolute; inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px);
+      border-radius: 50%; object-fit: cover; object-position: 50% 28%;
+      background: var(--rose-100);
+      filter: blur(calc((1 - var(--dev)) * 14px)) grayscale(calc(1 - var(--dev)))
+              brightness(calc(1.8 - var(--dev) * .8)) contrast(calc(.55 + var(--dev) * .45));
+    }
+
+    .intro-name {
+      font-family: var(--font-serif); font-style: italic; font-weight: 700;
+      font-size: clamp(2rem, 8vw, 2.7rem); line-height: 1.05; text-align: center;
+      background: var(--grad-name); -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0; transform: translateY(14px); padding: 0 .08em;
+    }
+    .intro-overlay.active .intro-name { animation: iUp .9s var(--ease-out) .6s forwards; }
+
+    /* chip centang */
+    .intro-list {
+      list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      max-width: 430px; margin-top: 6px;
+      opacity: 0; transform: translateY(12px);
+    }
+    .intro-overlay.active .intro-list { animation: iUp .8s var(--ease-out) .85s forwards; }
+    .intro-list li {
+      display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px;
+      border: 1px solid var(--surface-border); border-radius: 999px;
+      background: var(--btn-bg); color: var(--text-sub);
+      font-size: .8rem; font-weight: 600;
+      transition: background-color .4s ease, color .4s ease, transform .5s var(--ease-spring);
+    }
+    .intro-list .box {
+      width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--rose-300);
+      display: grid; place-items: center; transition: background-color .4s ease, border-color .4s ease;
+    }
+    .intro-list .box svg { width: 12px; height: 12px; overflow: visible; }
+    .intro-list .box path {
+      fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 26; stroke-dashoffset: 26; transition: stroke-dashoffset .4s ease-out .1s;
+    }
+    .intro-list li.done { background: var(--grad-btn); color: #fff; border-color: transparent; transform: scale(1.04); }
+    .intro-list li.done .box { background: rgba(255,255,255,.25); border-color: transparent; }
+    .intro-list li.done .box path { stroke-dashoffset: 0; }
+
+    .intro-status {
+      font-family: var(--font-hand); font-weight: 700; font-size: 1.6rem; color: var(--accent-pink);
+      min-height: 2rem; margin-top: 6px;
       opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease;
+    }
+    .intro-overlay.active .intro-status { animation: iUp .8s var(--ease-out) 1s forwards; }
+    .intro-pct { font-size: .8rem; font-weight: 700; letter-spacing: .2em; color: var(--text-sub); }
+
+    /* hati naik */
+    .ih {
+      position: absolute !important; z-index: 1 !important; bottom: -40px; left: var(--x);
+      font-size: var(--sz); color: var(--rose-400); opacity: 0;
+      animation: heartRise var(--du) ease-in var(--dl) infinite; will-change: transform, opacity;
+    }
+    @keyframes heartRise {
+      0%   { opacity: 0;   transform: translate3d(0, 0, 0) rotate(-10deg); }
+      15%  { opacity: .55; }
+      100% { opacity: 0;   transform: translate3d(var(--dx), -105vh, 0) rotate(14deg); }
     }
 
-    .intro-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
+    /* tirai penutup (transform saja) */
+    .intro-wipe {
+      position: absolute !important; z-index: 5 !important; left: 50%; top: 50%;
+      width: 230vmax; height: 230vmax; margin: -115vmax 0 0 -115vmax; border-radius: 50%;
+      background: radial-gradient(circle, var(--rose-200), var(--rose-300));
+      transform: scale(0); transition: transform .85s cubic-bezier(.7, 0, .3, 1);
+      will-change: transform; pointer-events: none;
     }
+    [data-theme="dark"] .intro-wipe { background: radial-gradient(circle, #4a1830, #2b1220); }
+    .intro-overlay.wipe .intro-wipe { transform: scale(1); }
 
-    .intro-content {
-      transform: scale(0.85);
-      animation: none;
-    }
+    @keyframes iUp  { to { opacity: 1; transform: none; } }
+    @keyframes iPop { to { opacity: 1; transform: none; } }
 
-    .intro-overlay.active .intro-content {
-      animation: introZoomIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes introZoomIn {
-      0% { opacity: 0; transform: scale(0.7) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .intro-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 2.8rem;
-      color: #ffb6c1;
-      margin-bottom: 12px;
-      text-shadow: 0 4px 20px rgba(255, 182, 193, 0.4);
-    }
-
-    .intro-subtitle {
-      color: #e2c2d2;
-      font-size: 0.95rem;
-      letter-spacing: 1px;
-      animation: pulseText 2s infinite ease-in-out;
-    }
-
-    @keyframes pulseText {
-      0%, 100% { opacity: 0.6; }
-      50% { opacity: 1; }
-    }
-
-    .sparkle-icon {
-      font-size: 3.5rem;
-      margin-bottom: 16px;
-      animation: floatIcon 3s ease-in-out infinite;
-    }
-
-    @keyframes floatIcon {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-10px) rotate(10deg); }
-    }
+    @media (max-width: 480px) { .intro-photo-wrap { width: 192px; height: 192px; } .intro-overlay { gap: 12px; } }
+    @media (max-height: 640px) { .intro-photo-wrap { width: 150px; height: 150px; } .intro-list { display: none; } }
+    html.lite .intro-photo-wrap::before, html.lite .ih { display: none; }
   </style>
 </head>
 <body class="center-locked-page">
 
   <div class="top-nav">
-    <button class="nav-btn" onclick="relockPage()">🔒 Kembali ke Lock</button>
-    <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
+    <button class="nav-btn" onclick="relockPage()">Kembali ke Lock</button>
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="Ganti tema"><span id="theme-icon">☾</span></button>
   </div>
 
   <div class="app-card">
-    <h1 class="title-serif">Something Special Is Coming</h1>
-    <p class="subtitle">Hitung mundur menuju hari ulang tahunmu.</p>
+    <h1 class="title-serif" id="cd-title">Something Special Is Coming</h1>
+    <p class="subtitle" id="cd-subtitle">Hitung mundur menuju hari ulang tahunmu.</p>
 
-    <!-- Timer Grid -->
     <div class="timer-grid">
       <div class="time-box"><span class="num" id="days">00</span><span class="label">Hari</span></div>
       <div class="time-box"><span class="num" id="hours">00</span><span class="label">Jam</span></div>
@@ -105,69 +163,140 @@
       <div class="time-box"><span class="num" id="seconds">00</span><span class="label">Detik</span></div>
     </div>
 
-    <!-- Tombol Akses Halaman Utama -->
     <button class="btn-primary" id="open-btn" onclick="handleOpenClick()">
-      ✨ Buka Kejutan
+      Buka Kejutan
+    </button>
+
+    <!-- hanya muncul saat masa terkunci -->
+    <button class="btn-primary btn-revisit" id="revisit-btn" hidden onclick="handleRevisitClick()">
+      Tetap Masuk
     </button>
   </div>
 
-  <!-- Modal / Pop-up Notifikasi Belum Waktunya -->
+  <!-- Modal notifikasi (teks diisi otomatis sesuai status) -->
   <div class="notice-modal-overlay" id="notice-modal" onclick="closeModal(event)">
     <div class="notice-modal-card">
-      <div style="font-size: 2.8rem; margin-bottom: 10px;">⏳</div>
-      <h3 style="font-size: 1.3rem; font-weight: 600; color: var(--accent-pink); margin-bottom: 8px;">Belum Waktunya!</h3>
-      <p style="font-size: 0.9rem; color: var(--text-sub); line-height: 1.5; margin-bottom: 20px;">
-        Sabar yaa... Kejutan ini baru bisa dibuka pada tanggal <strong>19 Oktober 2026</strong>. Tunggu sampai hitungan mundurnya selesai! ✨
-      </p>
+      <div style="font-size: 2.8rem; margin-bottom: 10px; color: var(--accent-pink);">♥</div>
+      <h3 id="notice-title" style="font-size: 1.3rem; font-weight: 700; color: var(--accent-pink); margin-bottom: 8px;">Belum Waktunya!</h3>
+      <p id="notice-text" style="font-size: 0.92rem; color: var(--text-sub); line-height: 1.6; margin-bottom: 20px;"></p>
       <button class="btn-primary" onclick="closeModal()">Okee</button>
     </div>
   </div>
 
-  <!-- LAYAR INTRO CINEMATIC (MUNCUL SAAT KLIK BUKA KEJUTAN) -->
-  <div class="intro-overlay" id="intro-screen">
-    <div class="intro-content">
-      <div class="sparkle-icon">🌸✨</div>
-      <h2 class="intro-title">Mempersiapkan Kejutan...</h2>
-      <p class="intro-subtitle">Menghadirkan sesuatu yang spesial untuk Chelsa Jo Agatha 💖</p>
+  <!-- INTRO (muncul saat klik Buka Kejutan) -->
+  <div class="intro-overlay" id="intro-screen" aria-hidden="true">
+    <span class="ih" style="--x:6%;  --dx:30px;  --dl:0s;   --du:7s;   --sz:18px">♥</span>
+    <span class="ih" style="--x:17%; --dx:-24px; --dl:1.8s; --du:8.5s; --sz:26px">♥</span>
+    <span class="ih" style="--x:29%; --dx:20px;  --dl:.6s;  --du:7.5s; --sz:14px">♥</span>
+    <span class="ih" style="--x:41%; --dx:-30px; --dl:3s;   --du:9s;   --sz:22px">♥</span>
+    <span class="ih" style="--x:55%; --dx:26px;  --dl:1.2s; --du:8s;   --sz:16px">♥</span>
+    <span class="ih" style="--x:67%; --dx:-20px; --dl:2.4s; --du:7s;   --sz:28px">♥</span>
+    <span class="ih" style="--x:78%; --dx:34px;  --dl:.3s;  --du:9s;   --sz:18px">♥</span>
+    <span class="ih" style="--x:90%; --dx:-26px; --dl:2s;   --du:8s;   --sz:22px">♥</span>
+
+    <p class="intro-eyebrow">a little surprise for</p>
+
+    <div class="intro-photo-wrap">
+      <svg class="intro-ring" viewBox="0 0 220 220" aria-hidden="true">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffa8c6"/><stop offset="1" stop-color="#d12a67"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="110" cy="110" r="102"/>
+        <circle class="ring-fg" id="intro-ring" cx="110" cy="110" r="102"/>
+      </svg>
+      <img class="intro-photo" id="intro-photo" src="joee.png" alt="">
     </div>
+
+    <h2 class="intro-name">Chelsa Jo Agatha</h2>
+
+    <ul class="intro-list">
+      <li><span class="box"><svg viewBox="0 0 24 24"><path d="M3 13 L9 19 L21 5"/></svg></span>Menempel foto</li>
+      <li><span class="box"><svg viewBox="0 0 24 24"><path d="M3 13 L9 19 L21 5"/></svg></span>Menulis surat</li>
+      <li><span class="box"><svg viewBox="0 0 24 24"><path d="M3 13 L9 19 L21 5"/></svg></span>Menyusun playlist</li>
+      <li><span class="box"><svg viewBox="0 0 24 24"><path d="M3 13 L9 19 L21 5"/></svg></span>Membungkus kado</li>
+    </ul>
+
+    <p class="intro-status" id="intro-status">Menyiapkan semuanya...</p>
+    <p class="intro-pct"><span id="intro-pct">0</span>%</p>
+
+    <div class="intro-wipe"></div>
   </div>
 
-  <script src="script.js"></script>
-  <script src="extras.js"></script>  <!-- TAMBAHAN: amplop, vinyl, swipe galeri, kelopak -->
+  
   <script>
     checkAuth();
-    const TARGET_DATE = '2026-10-19T00:00:00';
-    startCountdown(TARGET_DATE);
+    startBirthdayCountdown();
 
-    // Kustomisasi fungsi handleOpenClick agar menampilkan animasi intro sebelum pindah halaman
-    function handleOpenClick() {
-      const now = new Date().getTime();
-      const isDev = sessionStorage.getItem('dev_bypass') === 'true';
+    /* ---------- Animasi intro ---------- */
+    function playIntro(onDone) {
+      var screen = document.getElementById('intro-screen');
+      var ring   = document.getElementById('intro-ring');
+      var pct    = document.getElementById('intro-pct');
+      var status = document.getElementById('intro-status');
+      var photo  = document.getElementById('intro-photo');
+      var items  = screen.querySelectorAll('.intro-list li');
 
-      if (now >= globalTargetTime || isTimeReached || isDev) {
-        // Aktifkan layar intro cinematic
-        const introScreen = document.getElementById('intro-screen');
-        if (introScreen) {
-          introScreen.classList.add('active');
+      var DURATION = 5400, CIRC = 641;
+      var marks = [0.18, 0.42, 0.66, 0.90];
+      var lines = ['Menempel kenangan satu-satu...', 'Menulis dari hati...', 'Memilih lagu yang pas...', 'Sedikit lagi...'];
+      var shown = 0, begin = null, lastPct = -1;
+
+      screen.classList.add('active');
+      screen.setAttribute('aria-hidden', 'false');
+
+      function frame(t) {
+        if (begin === null) begin = t + 800; /* jeda untuk animasi masuk */
+        var p = Math.max(0, Math.min(1, (t - begin) / DURATION));
+        var e = -(Math.cos(Math.PI * p) - 1) / 2; /* easeInOutSine */
+        var n = Math.round(e * 100);
+
+        if (n !== lastPct) { /* update DOM hanya saat angka berubah */
+          lastPct = n;
+          pct.textContent = n;
+          ring.style.strokeDashoffset = (CIRC * (1 - e)).toFixed(1);
+          photo.style.setProperty('--dev', e.toFixed(2));
         }
 
-        // Jalankan efek ledakan kembang api / konfeti mewah saat intro mulai
-        confetti({
-          particleCount: 100,
-          spread: 90,
-          origin: { y: 0.5 },
-          colors: ['#ff4d79', '#ffb6c1', '#d4af37', '#ffffff']
-        });
+        while (shown < marks.length && e >= marks[shown]) {
+          items[shown].classList.add('done');
+          status.textContent = lines[shown];
+          shown++;
+        }
 
-        // Tandai navigasi dan pindah ke index.html setelah animasi selesai (2.2 detik)
-        setTimeout(() => {
-          isNavigating = true;
-          window.location.href = "index.html";
-        }, 5500);
+        if (p < 1) { requestAnimationFrame(frame); return; }
 
-      } else {
-        showModal();
+        status.textContent = 'Taraaa!';
+        screen.classList.add('wipe');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 100, startVelocity: 42, origin: { y: 0.6 },
+                     colors: ['#f2457f', '#ff7aa8', '#ffa8c6', '#ffd0e0', '#ffffff'], disableForReducedMotion: true });
+        }
+        setTimeout(onDone, 880);
       }
+      requestAnimationFrame(frame);
+    }
+
+    function enterWithIntro() {
+      var b1 = document.getElementById('open-btn'), b2 = document.getElementById('revisit-btn');
+      if (b1) b1.disabled = true;
+      if (b2) b2.disabled = true;
+      playIntro(function () {
+        isNavigating = true;
+        window.location.href = "index.html";
+      });
+    }
+
+    function handleOpenClick() {
+      if (!canOpenSurprise()) { showModal(); return; }
+      enterWithIntro();
+    }
+
+    /* Masa terkunci: tetap boleh masuk (dia sudah login untuk sampai sini) */
+    function handleRevisitClick() {
+      sessionStorage.setItem('revisit', 'true');
+      enterWithIntro();
     }
   </script>
 </body>
