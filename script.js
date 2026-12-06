@@ -1494,7 +1494,7 @@ let lists = [];
 /* ---------------- util UI ---------------- */
 function toast(msg, bad) {
   const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : '');
-  clearTimeout(toast.t); toast.t = setTimeout(() => (t.className = 'toast'), 3400);
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.className = 'toast'), bad ? 9000 : 3400);
 }
 
 function markDirty(id, on = true) {
@@ -1525,16 +1525,35 @@ async function upload(file, folder) {
   const clean = file.name.replace(/[^\w.\-]+/g, '_');
   const r = ref(storage, folder + '/' + Date.now() + '-' + clean);
   const task = uploadBytesResumable(r, file, { contentType: file.type });
+  const st = $('#upload-state');
   return new Promise((res, rej) => {
+    /* kalau Storage tidak aktif, unggahan bisa menggantung lama: batalkan bila tak ada kemajuan */
+    let timer = setTimeout(() => { try { task.cancel(); } catch (e) {} rej({ code: 'storage/timeout' }); }, 20000);
     task.on('state_changed',
-      (s) => { $('#upload-state').textContent = 'Mengunggah ' + file.name + ' ' + Math.round(s.bytesTransferred / s.totalBytes * 100) + '%'; $('#upload-state').classList.add('on'); },
-      (e) => { $('#upload-state').textContent = ''; $('#upload-state').classList.remove('on'); rej(e); },
-      async () => { $('#upload-state').textContent = ''; $('#upload-state').classList.remove('on'); res(await getDownloadURL(task.snapshot.ref)); });
+      (s) => {
+        clearTimeout(timer); timer = setTimeout(() => { try { task.cancel(); } catch (e) {} rej({ code: 'storage/timeout' }); }, 20000);
+        st.textContent = 'Mengunggah ' + file.name + ' ' + Math.round(s.bytesTransferred / s.totalBytes * 100) + '%'; st.classList.add('on');
+      },
+      (e) => { clearTimeout(timer); st.textContent = ''; st.classList.remove('on'); rej(e); },
+      async () => { clearTimeout(timer); st.textContent = ''; st.classList.remove('on'); res(await getDownloadURL(task.snapshot.ref)); });
   });
 }
-async function safeUpload(file, folder) {
-  try { return await upload(file, folder); }
-  catch (e) { toast('Unggah gagal (' + (e.code || e.message) + '). Cek Storage aktif, atau pakai tautan/URL manual.', true); return null; }
+/* Mengembalikan { url } bila terunggah ke Firebase Storage.
+   Bila gagal: { url: <path lokal>, local: true, err } supaya file tetap bisa dipakai
+   dengan menaruhnya di folder website (mis. memories/nama.jpg). */
+async function safeUpload(file, folder, localDir) {
+  try { return { url: await upload(file, folder) }; }
+  catch (e) {
+    const code = (e && (e.code || e.message)) || 'unknown';
+    const clean = file.name.replace(/[\\/]+/g, '_');
+    return { url: (localDir ? localDir + '/' : '') + clean, local: true, err: code };
+  }
+}
+function uploadFailMsg(r, localDir) {
+  const why = /unauthorized|unauthenticated/.test(r.err) ? 'aturan (rules) Storage menolak'
+    : /timeout|retry|bucket|object-not-found|unknown/.test(r.err) ? 'Storage belum aktif / tidak bisa dihubungi'
+    : r.err;
+  return 'Unggah ke Firebase GAGAL (' + r.err + '): ' + why + '. Nama file dipakai sebagai path "' + r.url + '", taruh file itu di folder ' + (localDir || 'website') + ' agar tampil.';
 }
 
 async function hashPassword(p) {
@@ -1636,7 +1655,9 @@ $('#save-wishes').addEventListener('click', () => save({ wishes: $('#wishes').va
 $('#m-url').addEventListener('change', () => ($('#m-prev').src = $('#m-url').value));
 $('#m-file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  const u = await safeUpload(f, 'music'); if (u) { $('#m-url').value = u; $('#m-prev').src = u; markDirty('music'); toast('File musik terunggah. Klik Simpan.'); }
+  const r = await safeUpload(f, 'music', '');
+  $('#m-url').value = r.url; $('#m-prev').src = r.url; markDirty('music');
+  r.local ? toast(uploadFailMsg(r, ''), true) : toast('File musik terunggah. Klik Simpan.');
   e.target.value = '';
 });
 $('#save-music').addEventListener('click', () => {
@@ -1649,7 +1670,9 @@ $('#save-music').addEventListener('click', () => {
 $('#photo-url').addEventListener('change', () => ($('#photo-prev').src = $('#photo-url').value));
 $('#photo-file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  const u = await safeUpload(f, 'photo'); if (u) { $('#photo-url').value = u; $('#photo-prev').src = u; markDirty('photo'); toast('Foto terunggah. Klik Simpan.'); }
+  const r = await safeUpload(f, 'photo', '');
+  $('#photo-url').value = r.url; $('#photo-prev').src = r.url; markDirty('photo');
+  r.local ? toast(uploadFailMsg(r, ''), true) : toast('Foto terunggah. Klik Simpan.');
   e.target.value = '';
 });
 $('#save-photo').addEventListener('click', () => {
@@ -1774,12 +1797,16 @@ galBox.addEventListener('click', (e) => {
 });
 
 async function uploadInto(f, files) {
+  let failed = null, ok = 0;
   for (const file of files) {
-    const u = await safeUpload(file, 'gallery'); if (!u) break;
-    f.items.push({ url: u, type: file.type.startsWith('video') ? 'video' : 'image', size: 'normal', caption: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') });
+    const r = await safeUpload(file, 'gallery', 'memories');
+    f.items.push({ url: r.url, type: file.type.startsWith('video') ? 'video' : 'image', size: 'normal', caption: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') });
+    if (r.local) failed = r; else ok++;
     renderGal();
   }
-  markDirty('gal'); toast('Unggahan selesai. Klik Simpan Gallery.');
+  markDirty('gal');
+  if (failed) toast(uploadFailMsg(failed, 'memories') + (ok ? ' (' + ok + ' file lain berhasil.)' : ''), true);
+  else toast(ok + ' file terunggah. Klik Simpan Gallery.');
 }
 
 $('#gal-add').addEventListener('click', () => {
