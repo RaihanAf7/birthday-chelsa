@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Memories ✨</title>
+  <title>Gallery</title>
 
   <!-- SKRIP PROTEKSI INSTAN -->
-  <script>
-    if (sessionStorage.getItem('unlocked') !== 'true') {
-      window.location.replace("lock.html");
-    }
-  </script>
+  <script src="script.js"></script>
+  <script>BirthdayGate.guard();</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body style="display: none;" id="main-body">
@@ -22,260 +19,40 @@
   <!-- Top Fixed Navigation Bar -->
   <header class="top-nav-fixed">
     <div class="nav-left">
-      <a href="index.html" class="nav-btn">⬅️ Kembali</a>
+      <a href="index.html" class="nav-btn">&larr; Kembali</a>
     </div>
     <div class="nav-right">
-      <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
+      <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">☾</span></button>
     </div>
   </header>
 
   <!-- KARTU KONTEN UTAMA GALERI -->
   <div class="app-card memory-card-wide">
-    <h1 class="title-serif">Memories 📸🎥</h1>
-    <p class="subtitle">Momen-momen indah yang tersimpan. Klik foto atau video untuk melihat ukuran penuh!</p>
+    <h1 class="title-serif">Gallery</h1>
+    <p class="subtitle">Pilih folder untuk melihat foto dan video di dalamnya. Klik foto atau video untuk melihat ukuran penuh!</p>
 
-    <!-- Photo & Video Grid Collage -->
-    <div class="gallery-grid">
+    <!-- DAFTAR FOLDER (dirender otomatis dari data Admin / bawaan) -->
+    <section id="folder-home">
+      <div class="folder-grid" id="folder-grid"></div>
+    </section>
 
-      <div class="gallery-item grid-big" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/1.jpg" alt="Momen 1" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
+    <!-- ISI FOLDER -->
+    <section id="folder-view" hidden>
+      <div class="fv-head">
+        <button type="button" class="nav-btn" id="fv-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Semua folder</span></button>
+        <span class="fv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6a2 2 0 0 1 1.5.7L12 7h6.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
+        <div class="fv-t">
+          <h2 id="fv-name"></h2>
+          <p id="fv-desc" hidden></p>
+          <span class="fv-meta" id="fv-meta"></span>
+        </div>
       </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/8fd8d3043c8257d840a755462259bb4a.jpg" alt="Momen 2" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item video-item" onclick="openMediaLightbox(this, 'video')">
-        <video src="memories/2025-07-14-205717175.mp4" preload="metadata" muted playsinline></video>
-        <div class="video-badge">▶ Video</div>
-        <div class="gallery-overlay">▶ Putar Video</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/IMG_20250227_224422.jpg" alt="Momen 4" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/IMG_20250228_003828.jpg" alt="Momen 5" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item grid-wide" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/IMG_20250504_175220.jpg" alt="Momen 6" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/IMG_20250523_153406.jpg" alt="Momen 7" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/IMG_20250630_001807.jpg" alt="Momen 8" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item video-item grid-tall" onclick="openMediaLightbox(this, 'video')">
-        <video src="memories/lv_0_20250714195044.mp4" preload="metadata" muted playsinline></video>
-        <div class="video-badge">▶ Video</div>
-        <div class="gallery-overlay">▶ Putar Video</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/IMG_20251118_125935.jpg" alt="Momen 9" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/IMG_20251124_163256.jpg" alt="Momen 10" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item video-item" onclick="openMediaLightbox(this, 'video')">
-        <video src="memories/lv_7250748494430883078_20241224214550.mp4" preload="metadata" muted playsinline></video>
-        <div class="video-badge">▶ Video</div>
-        <div class="gallery-overlay">▶ Putar Video</div>
-      </div>
-
-      <div class="gallery-item video-item" onclick="openMediaLightbox(this, 'video')">
-        <video src="memories/lv_7445839277084200253_20241223212648.mp4" preload="metadata" muted playsinline></video>
-        <div class="video-badge">▶ Video</div>
-        <div class="gallery-overlay">▶ Putar Video</div>
-      </div>
-
-      <div class="gallery-item video-item grid-wide" onclick="openMediaLightbox(this, 'video')">
-        <video src="memories/lv_7514172289047416125_20250819225450.mp4" preload="metadata" muted playsinline></video>
-        <div class="video-badge">▶ Video</div>
-        <div class="gallery-overlay">▶ Putar Video</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/photogrid.photocollagemaker.photoeditor.squarepic_2025714193942196.png" alt="Momen 15" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/photogrid.photocollagemaker.photoeditor.squarepic_2025718223233722.png" alt="Momen 16" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item grid-big" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/quality_restoration_20250617055037907.jpg" alt="Momen 17" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/quality_restoration_20250617055039219.jpg" alt="Momen 18" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/quality_restoration_20250617055039984.jpg" alt="Momen 19" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/quality_restoration_20250705020422105.png" alt="Momen 20" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2024-12-28-11-09-37-809_com.mobile.legends.jpg" alt="Momen 22" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2024-12-28-11-48-18-630_com.mobile.legends.jpg" alt="Momen 23" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item grid-wide" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2024-12-28-12-04-43-944_com.mobile.legends.jpg" alt="Momen 24" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2024-12-28-22-17-07-693_com.mobile.legends.jpg" alt="Momen 25" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2024-12-28-22-50-55-913_com.mobile.legends.jpg" alt="Momen 26" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2025-02-27-22-42-55-490_com.ss.android.ugc.trill.jpg" alt="Momen 28" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2025-06-18-21-12-59-595_com.roblox.client.jpg" alt="Momen 29" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2025-11-10-22-56-00-435_com.discord.jpg" alt="Momen 31" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2025-11-11-23-22-52-925_com.discord.jpg" alt="Momen 32" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item grid-wide" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot_2025-11-25-19-58-49-423_com.instagram.android.jpg" alt="Momen 33" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item video-item" onclick="openMediaLightbox(this, 'video')">
-        <video src="memories/VID_20250816_050823~2.mp4" preload="metadata" muted playsinline></video>
-        <div class="video-badge">▶ Video</div>
-        <div class="gallery-overlay">▶ Putar Video</div>
-      </div>
-
-      <!-- FOTO & VIDEO BARU -->
-      <div class="gallery-item video-item grid-wide" onclick="openMediaLightbox(this, 'video')">
-        <video src="memories/DAYLIGHT.mp4" preload="metadata" muted playsinline></video>
-        <div class="video-badge">▶ Video</div>
-        <div class="gallery-overlay">▶ Putar Video</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/RobloxScreenShot20250615_230907762.png" alt="Roblox Screenshot 1" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/RobloxScreenShot20250615_231343977.png" alt="Roblox Screenshot 2" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (38).png" alt="Screenshot 38" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (71).png" alt="Screenshot 71" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (73).png" alt="Screenshot 73" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (1099).png" alt="Screenshot 1099" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (1214).png" alt="Screenshot 1214" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (1220).png" alt="Screenshot 1220" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (1228).png" alt="Screenshot 1228" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (1268).png" alt="Screenshot 1268" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (1270).png" alt="Screenshot 1270" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item" onclick="openMediaLightbox(this, 'image')">
-        <img src="memories/Screenshot (1271).png" alt="Screenshot 1271" loading="lazy">
-        <div class="gallery-overlay">🔍 Zoom Foto</div>
-      </div>
-
-      <div class="gallery-item video-item grid-tall" onclick="openMediaLightbox(this, 'video')">
-        <video src="memories/Memories.mp4" preload="metadata" muted playsinline></video>
-        <div class="video-badge">▶ Video</div>
-        <div class="gallery-overlay">▶ Putar Video</div>
-      </div>
-
-    </div>
+      <div class="gallery-grid" id="fv-grid"></div>
+    </section>
 
     <!-- FOOTER COPYRIGHT -->
     <footer style="margin-top: 30px; padding-top: 15px; border-top: 1px dashed var(--surface-border); font-size: 0.8rem; color: var(--text-sub); text-align: center;">
-      Made with 💖 for Chelsa Jo Agatha<br>
+      Made with ♥ for Chelsa Jo Agatha<br>
       <span style="font-weight: 600; color: var(--accent-pink); letter-spacing: 0.5px;">Copyright © 2026 by Raihan</span>
     </footer>
   </div>
@@ -285,12 +62,13 @@
     <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
     <img class="lightbox-content" id="lightbox-img" style="display: none;">
     <video class="lightbox-content" id="lightbox-video" controls style="display: none;"></video>
+    <div class="lb-caption" id="lightbox-caption" style="display: none;"></div>
   </div>
 
   <!-- Floating Audio Player -->
   <div class="audio-player-float">
     <button class="play-btn-circle" onclick="toggleAudio()">
-      <span id="play-icon">⏸</span>
+      <span id="play-icon">❚❚</span>
     </button>
     <div class="track-info">
       <span class="track-title">Just The Way You Are</span>
@@ -300,8 +78,7 @@
 
   <audio id="bg-audio" loop src="justthewayyouare.mp3"></audio>
 
-  <script src="script.js"></script>
-  <script src="extras.js"></script>  <!-- TAMBAHAN: amplop, vinyl, swipe galeri, kelopak -->
+  
   <script>
     if (sessionStorage.getItem('unlocked') === 'true') {
       document.getElementById('main-body').style.display = 'flex';
@@ -320,6 +97,12 @@
       document.body.style.overflow = 'hidden';
       modal.classList.add('active');
 
+      const capEl = document.getElementById('lightbox-caption');
+      if (capEl) {
+        capEl.textContent = element.dataset.caption || '';
+        capEl.style.display = capEl.textContent ? 'block' : 'none';
+      }
+
       if (type === 'image') {
         const img = element.querySelector('img');
         modalImg.src = img.src;
@@ -333,7 +116,7 @@
         modalVideo.style.display = 'block';
         modalImg.style.display = 'none';
         
-        modalVideo.src = video.src;
+        modalVideo.src = video.getAttribute('src') || video.dataset.src || video.src;
         modalVideo.load();
 
         if (bgAudio && !bgAudio.paused) {
@@ -374,7 +157,7 @@
       if (wasAudioPlayingBeforeVideo && bgAudio) {
         bgAudio.play().then(() => {
           const playIcon = document.getElementById('play-icon');
-          if (playIcon) playIcon.textContent = '⏸';
+          if (playIcon) playIcon.textContent = '❚❚';
         }).catch(err => console.log("Audio resume error:", err));
         wasAudioPlayingBeforeVideo = false;
       }
