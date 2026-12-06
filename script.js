@@ -382,7 +382,7 @@ function updateThemeIcon(theme) {
    lalu tempel hasilnya ke USER_PASS_HASH / DEV_PASS_HASH di bawah. */
 const PASS_SALT      = 'bday-chelsa::';
 const USER_PASS_HASH = 'ba3dfd4ce2b658829313583fa859893794a67574dcd28e368cd65a48bb7be876'; // password Chelsa
-const DEV_PASS_HASH  = '6cbf2317c1f1c4aba1b66902e970b4abbe67f631956eb945d3fc5dcda2629ee9'; // password dev Raihan
+const DEV_PASS_HASH  = '408be5b097ca3b96e9bfe9db0551f92da30fdf655e4ffcb090a4aca760de13b6'; // password dev Raihan
 const MAX_TRIES = 5;
 
 let isNavigating = false; // Penanda agar tidak terkunci saat pindah halaman internal
