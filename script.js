@@ -1692,35 +1692,17 @@ $('#save-wishes').addEventListener('click', () => save({ wishes: $('#wishes').va
 
 /* ---------------- musik ---------------- */
 $('#m-url').addEventListener('change', () => ($('#m-prev').src = $('#m-url').value));
-$('#m-file').addEventListener('change', async (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  const u = await safeUpload(f, 'music');
-  if (u) {
-    $('#m-url').value = u; $('#m-prev').src = u; markDirty('music');
-    await save({ music: { url: u, title: $('#m-title').value.trim(), artist: $('#m-artist').value.trim() } }, 'Lagu', 'music');
-  }
-  e.target.value = '';
-});
 $('#save-music').addEventListener('click', () => {
   const url = $('#m-url').value.trim();
-  if (!url) return toast('Isi URL atau unggah file musik dulu.', true);
+  if (!url) return toast('Isi URL atau path lagu dulu.', true);
   save({ music: { url, title: $('#m-title').value.trim(), artist: $('#m-artist').value.trim() } }, 'Lagu', 'music');
 });
 
 /* ---------------- foto ---------------- */
 $('#photo-url').addEventListener('change', () => ($('#photo-prev').src = $('#photo-url').value));
-$('#photo-file').addEventListener('change', async (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  const u = await safeUpload(f, 'photo');
-  if (u) {
-    $('#photo-url').value = u; $('#photo-prev').src = u; markDirty('photo');
-    await save({ photoUrl: u }, 'Foto', 'photo');
-  }
-  e.target.value = '';
-});
 $('#save-photo').addEventListener('click', () => {
   const u = $('#photo-url').value.trim();
-  if (!u) return toast('Isi URL atau unggah foto dulu.', true);
+  if (!u) return toast('Isi URL atau path foto dulu.', true);
   save({ photoUrl: u }, 'Foto', 'photo');
 });
 
@@ -1759,7 +1741,6 @@ function renderGal() {
           <div class="add-row">
             <input type="text" class="gf-new" placeholder="Tempel URL atau path (mis. memories/1.jpg)">
             <button type="button" class="ab ghost" data-a="i-add">${IC.plus}<b>Tambah</b></button>
-            <label class="ab ghost file">${IC.up2}<b>Unggah</b><input type="file" class="gf-file" accept="image/*,video/*" multiple></label>
           </div></div>
 
         <div class="its">${f.items.map((it, ii) => `
@@ -1802,7 +1783,6 @@ galBox.addEventListener('change', (e) => {
   const t = e.target, fEl = t.closest('.gf'); if (!fEl) return;
   const f = gal[+fEl.dataset.fi], iEl = t.closest('.it');
 
-  if (t.classList.contains('gf-file')) { uploadInto(f, Array.from(t.files)).then(() => { t.value = ''; }); return; }
   if (!iEl) { if (t.dataset.f === 'name') { renderGal(); } return; }
 
   const ii = +iEl.dataset.ii;
