@@ -1,3 +1,335 @@
+/* ##########################################################
+   SCRIPT.JS — semua JavaScript website digabung di sini
+   ########################################################## */
+
+
+/* mode hemat: dipasang SEKARANG (sebelum efek lain membaca kelasnya) */
+(function () {
+  var n = navigator, d = document.documentElement;
+  if ((n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 3 || (n.connection && n.connection.saveData)) d.classList.add('lite');
+})();
+
+/* ============ FIREBASE CONFIG ============ */
+/* =========================================================
+   FIREBASE-CONFIG.JS
+   Isi dengan konfigurasi dari Firebase Console:
+   Project settings > General > Your apps > Web app > SDK config.
+   Selama apiKey masih "ISI_...", website memakai isi bawaan di HTML
+   (tidak ada yang rusak).
+   ========================================================= */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA0iVj2g4fP9gOs2sobZZUR8jHHgd0VX54",
+  authDomain: "birthdaychelsa.firebaseapp.com",
+  projectId: "birthdaychelsa",
+  storageBucket: "birthdaychelsa.firebasestorage.app",
+  messagingSenderId: "74156457270",
+  appId: "1:74156457270:web:8904d20530a6dbe3588797"
+};
+
+
+/* ============ BIRTHDAY (kapan web boleh dibuka) ============ */
+/* =========================================================
+   BIRTHDAY.JS — pengatur "kapan web boleh dibuka" (otomatis tiap tahun)
+
+   Ubah tanggal / lama dibuka HANYA di CONFIG ini.
+   - month    : bulan ulang tahun (1-12)
+   - day      : tanggal ulang tahun
+   - openDays : berapa hari web terbuka sejak tanggal itu (1 = hanya tanggal 19)
+
+   Status:
+   - 'before' : belum ulang tahun tahun ini  -> hitung mundur ke tahun ini
+   - 'open'   : sedang masa buka             -> web bisa dibuka
+   - 'passed' : sudah lewat                  -> terkunci, hitung mundur ke tahun depan
+   Waktu mengikuti jam perangkat pembuka web.
+   ========================================================= */
+(function (global) {
+  'use strict';
+
+  var CONFIG = { month: 10, day: 19, openDays: 1 };
+
+  var MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
+                'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  function getState(now) {
+    now = now || new Date();
+    var y = now.getFullYear();
+    var start = new Date(y, CONFIG.month - 1, CONFIG.day, 0, 0, 0);
+    var end   = new Date(y, CONFIG.month - 1, CONFIG.day + CONFIG.openDays, 0, 0, 0);
+
+    if (now < start) return { status: 'before', target: start, year: y };
+    if (now < end)   return { status: 'open', target: start, closesAt: end, year: y };
+
+    var next = new Date(y + 1, CONFIG.month - 1, CONFIG.day, 0, 0, 0);
+    return { status: 'passed', target: next, year: y + 1 };
+  }
+
+  function formatDate(d) {
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function isDev() {
+    try { return sessionStorage.getItem('dev_bypass') === 'true'; } catch (e) { return false; }
+  }
+
+  /* Diset saat dia menekan tombol "Tetap Masuk" di masa terkunci (hilang saat login ulang) */
+  function hasRevisit() {
+    try { return sessionStorage.getItem('revisit') === 'true'; } catch (e) { return false; }
+  }
+
+  function go(url) {
+    /* supaya script.js tidak menganggap ini "tutup tab" lalu menghapus status login */
+    try { isNavigating = true; } catch (e) {}
+    location.replace(url);
+  }
+
+  /* Dipasang di <head> halaman terlindungi (index, memories, playlist) */
+  function guard() {
+    var unlocked = false;
+    try { unlocked = sessionStorage.getItem('unlocked') === 'true'; } catch (e) {}
+    if (!unlocked) { go('lock.html'); return; }
+    if (isDev() || hasRevisit()) return;
+
+    function check() {
+      if (getState().status !== 'open') go('countdown.html');
+    }
+    check();
+    setInterval(check, 10000); /* kalau tengah malam lewat saat halaman terbuka */
+  }
+
+  global.BirthdayGate = { CONFIG: CONFIG, getState: getState, formatDate: formatDate, isDev: isDev, hasRevisit: hasRevisit, guard: guard };
+})(window);
+
+
+/* ============ GALLERY: data bawaan (dipakai bila Firebase belum berisi folder) ============ */
+var DEFAULT_FOLDERS = [
+  { id: "momen", name: "Momen Kita", desc: "Foto-foto pilihan yang tersimpan", tone: "rose", items: [
+    {"url": "memories/1.jpg", "type": "image", "size": "big", "caption": ""},
+    {"url": "memories/8fd8d3043c8257d840a755462259bb4a.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/IMG_20250227_224422.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/IMG_20250228_003828.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/IMG_20250504_175220.jpg", "type": "image", "size": "wide", "caption": ""},
+    {"url": "memories/IMG_20250523_153406.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/IMG_20250630_001807.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/IMG_20251118_125935.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/IMG_20251124_163256.jpg", "type": "image", "size": "normal", "caption": ""},
+  ] },
+  { id: "video", name: "Video", desc: "Rekaman kecil yang bikin senyum", tone: "sky", items: [
+    {"url": "memories/2025-07-14-205717175.mp4", "type": "video", "size": "normal", "caption": ""},
+    {"url": "memories/lv_0_20250714195044.mp4", "type": "video", "size": "tall", "caption": ""},
+    {"url": "memories/lv_7250748494430883078_20241224214550.mp4", "type": "video", "size": "normal", "caption": ""},
+    {"url": "memories/lv_7445839277084200253_20241223212648.mp4", "type": "video", "size": "normal", "caption": ""},
+    {"url": "memories/lv_7514172289047416125_20250819225450.mp4", "type": "video", "size": "wide", "caption": ""},
+    {"url": "memories/VID_20250816_050823~2.mp4", "type": "video", "size": "normal", "caption": ""},
+    {"url": "memories/DAYLIGHT.mp4", "type": "video", "size": "wide", "caption": ""},
+    {"url": "memories/Memories.mp4", "type": "video", "size": "tall", "caption": ""},
+  ] },
+  { id: "kolase", name: "Kolase & Restorasi", desc: "Foto yang dirapikan dan dikolase", tone: "lilac", items: [
+    {"url": "memories/photogrid.photocollagemaker.photoeditor.squarepic_2025714193942196.png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/photogrid.photocollagemaker.photoeditor.squarepic_2025718223233722.png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/quality_restoration_20250617055037907.jpg", "type": "image", "size": "big", "caption": ""},
+    {"url": "memories/quality_restoration_20250617055039219.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/quality_restoration_20250617055039984.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/quality_restoration_20250705020422105.png", "type": "image", "size": "normal", "caption": ""},
+  ] },
+  { id: "ml", name: "Mobile Legends", desc: "Screenshot mabar", tone: "peach", items: [
+    {"url": "memories/Screenshot_2024-12-28-11-09-37-809_com.mobile.legends.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot_2024-12-28-11-48-18-630_com.mobile.legends.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot_2024-12-28-12-04-43-944_com.mobile.legends.jpg", "type": "image", "size": "wide", "caption": ""},
+    {"url": "memories/Screenshot_2024-12-28-22-17-07-693_com.mobile.legends.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot_2024-12-28-22-50-55-913_com.mobile.legends.jpg", "type": "image", "size": "normal", "caption": ""},
+  ] },
+  { id: "roblox", name: "Roblox", desc: "Main bareng di Roblox", tone: "mint", items: [
+    {"url": "memories/Screenshot_2025-06-18-21-12-59-595_com.roblox.client.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/RobloxScreenShot20250615_230907762.png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/RobloxScreenShot20250615_231343977.png", "type": "image", "size": "normal", "caption": ""},
+  ] },
+  { id: "sosmed", name: "Chat & Sosmed", desc: "Potongan obrolan yang berkesan", tone: "rose", items: [
+    {"url": "memories/Screenshot_2025-02-27-22-42-55-490_com.ss.android.ugc.trill.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot_2025-11-10-22-56-00-435_com.discord.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot_2025-11-11-23-22-52-925_com.discord.jpg", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot_2025-11-25-19-58-49-423_com.instagram.android.jpg", "type": "image", "size": "wide", "caption": ""},
+  ] },
+  { id: "screenshot", name: "Screenshot", desc: "Tangkapan layar tak terlupakan", tone: "sky", items: [
+    {"url": "memories/Screenshot (38).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (71).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (73).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (1099).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (1214).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (1220).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (1228).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (1268).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (1270).png", "type": "image", "size": "normal", "caption": ""},
+    {"url": "memories/Screenshot (1271).png", "type": "image", "size": "normal", "caption": ""},
+  ] },
+];
+
+function normalizeGallery(c) {
+  var src = DEFAULT_FOLDERS;
+  if (c && Array.isArray(c.folders) && c.folders.length) src = c.folders;
+  else if (c && Array.isArray(c.memories) && c.memories.length) src = [{ id: 'semua', name: 'Semua Kenangan', desc: '', tone: 'rose', items: c.memories }];
+  return src.map(function (f, i) {
+    return {
+      id: String(f.id || ('f' + i)),
+      name: f.name || ('Folder ' + (i + 1)),
+      desc: f.desc || '',
+      tone: f.tone || 'rose',
+      items: (f.items || []).filter(function (x) { return x && x.url; }).map(function (x) {
+        return { url: x.url, type: x.type === 'video' ? 'video' : 'image', size: x.size || 'normal', caption: x.caption || '' };
+      })
+    };
+  });
+}
+
+/* ============ CMS (baca pengaturan dari Firebase) ============ */
+/* =========================================================
+   CMS.JS — membaca pengaturan dari Firebase (Firestore: site/config)
+   dan menerapkannya ke halaman. Kode HTML/JS lama tidak diubah:
+   kalau Firebase belum diisi / gagal, isi bawaan tetap tampil.
+
+   Dimuat SEBELUM script.js supaya lagu & foto sudah benar saat
+   pemutar musik mulai. Terakhir dipakai disimpan di localStorage
+   agar halaman langsung tampil tanpa menunggu jaringan.
+   ========================================================= */
+(function () {
+  'use strict';
+  var KEY = 'cms_cache_v1';
+  var VER = '10.12.2';
+  var cc = window.FIREBASE_CONFIG;
+  var enabled = !!(cc && cc.apiKey && cc.apiKey.indexOf('ISI') !== 0);
+  var cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+
+  window.CMS = { config: cfg, enabled: enabled, fresh: Promise.resolve(cfg) };
+
+  var $ = function (s) { return document.querySelector(s); };
+  var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+
+  /* ---------- penerapan ---------- */
+  function applyWishes(c) {
+    var box = $('.wishes-card');
+    if (!box) return;
+    var p = box.querySelector('p');
+    if (p && c.wishes) { p.textContent = c.wishes; p.style.whiteSpace = 'pre-line'; }
+    var sub = $('.app-card > p.subtitle');
+    if (sub && c.subtitle) sub.textContent = c.subtitle;
+  }
+
+  function applyPhoto(c) {
+    if (!c.photoUrl) return;
+    ['.avatar-img', '#intro-photo'].forEach(function (s) {
+      var el = $(s); if (el) el.src = c.photoUrl;
+    });
+  }
+
+  function applyMusic(c, live) {
+    var m = c.music, audio = document.getElementById('bg-audio');
+    if (!m || !audio) return;
+    var t = $('.track-title'), a = $('.track-artist');
+    if (t && m.title) t.textContent = m.title;
+    if (a && m.artist) a.textContent = m.artist;
+    if (!m.url) return;
+    var last = null;
+    try { last = localStorage.getItem('cms_last_music'); } catch (e) {}
+    if (last !== m.url) {
+      try { localStorage.setItem('audio_current_time', '0'); localStorage.setItem('cms_last_music', m.url); } catch (e) {}
+    }
+    if (audio.getAttribute('src') !== m.url) {
+      var wasPlaying = !audio.paused;
+      audio.src = m.url;
+      if (live) {
+        audio.load();
+        if (wasPlaying) audio.play().catch(function () {});
+      }
+    }
+  }
+
+  /* Gallery berbentuk folder: halaman memories.html merender sendiri (lihat GALLERY PAGE) */
+  function applyGallery(c) {
+    if (!$('#folder-grid')) return;
+    var sig = JSON.stringify(normalizeGallery(c));
+    if (window.__gsig === sig) return;
+    window.__gsig = sig;
+    document.dispatchEvent(new CustomEvent('cms:folders-data'));
+  }
+
+  function applyPlaylist(c, live) {
+    if (typeof DEFAULT_TRACKS === 'undefined' || !Array.isArray(c.playlists) || !c.playlists.length) return;
+    if (same(DEFAULT_TRACKS, c.playlists)) return;
+    DEFAULT_TRACKS.length = 0;
+    c.playlists.forEach(function (x) { DEFAULT_TRACKS.push(x); });
+    if (live && typeof renderPlaylists === 'function') renderPlaylists();
+  }
+
+  function applyAll(c, live) {
+    if (!c) return;
+    applyMusic(c, live); applyWishes(c); applyPhoto(c); applyGallery(c); applyPlaylist(c, live);
+  }
+
+  /* ---------- password dari cloud (menimpa submitPassword milik script.js) ---------- */
+  function hooks() {
+    if (!document.getElementById('pass-form') || typeof submitPassword !== 'function') return;
+    window.submitPassword = async function (e) {
+      if (e) e.preventDefault();
+      var input = document.getElementById('pass-input'), btn = document.getElementById('pass-btn');
+      if (!input) return false;
+      if (lockRemaining() > 0) { showLockCountdown(); return false; }
+      if (!input.value.trim()) { setPassMsg('Isi password dulu yaa 🌸'); return false; }
+      if (btn) btn.disabled = true;
+      var c = (await window.CMS.fresh) || window.CMS.config || {};
+      var uh = c.userPassHash || USER_PASS_HASH, dh = c.devPassHash || DEV_PASS_HASH;
+      var h = await hashPassword(input.value);
+      if (h === uh || h === dh) {
+        var dev = h === dh && h !== uh;
+        clearFails(); isNavigating = true;
+        sessionStorage.setItem('unlocked', 'true');
+        localStorage.setItem('audio_playing', 'true');
+        localStorage.setItem('audio_current_time', '0');
+        sessionStorage.removeItem('revisit');
+        if (dev) sessionStorage.setItem('dev_bypass', 'true'); else sessionStorage.removeItem('dev_bypass');
+        window.location.href = dev ? 'index.html' : 'countdown.html';
+      } else {
+        passwordWrong();
+        if (btn && lockRemaining() <= 0) btn.disabled = false;
+      }
+      return false;
+    };
+  }
+
+  /* ---------- ambil data terbaru ---------- */
+  function fetchFresh() {
+    if (!enabled) return Promise.resolve(cfg);
+    var base = 'https://www.gstatic.com/firebasejs/' + VER + '/';
+    var job = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js')])
+      .then(function (m) {
+        var app = m[0].initializeApp(cc, 'site');
+        var db = m[1].getFirestore(app);
+        return m[1].getDoc(m[1].doc(db, 'site', 'config'));
+      })
+      .then(function (snap) {
+        if (!snap.exists()) return cfg;
+        var fresh = snap.data();
+        if (!same(fresh, cfg)) {
+          try { localStorage.setItem(KEY, JSON.stringify(fresh)); } catch (e) {}
+          cfg = fresh; window.CMS.config = fresh;
+          applyAll(fresh, true);
+        }
+        return fresh;
+      })
+      .catch(function (err) { console.warn('CMS offline, pakai cadangan:', err && err.message); return cfg; });
+    var timeout = new Promise(function (r) { setTimeout(function () { r(cfg); }, 4500); });
+    return Promise.race([job, timeout]);
+  }
+
+  function boot() {
+    applyAll(cfg, false);
+    hooks();
+    window.CMS.fresh = fetchFresh();
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+
+
+/* ============ INTI: tema, password, countdown, audio, WhatsApp ============ */
 /* =========================================================
    THEME SWITCHER (Dark/Light)
    ========================================================= */
@@ -5,83 +337,186 @@ function initTheme() {
   const savedTheme = localStorage.getItem('site-theme') || 'light';
   document.documentElement.setAttribute('data-theme', savedTheme);
   updateThemeIcon(savedTheme);
+
+  /* Mode hemat otomatis di HP lemah / hemat data: matikan efek berat */
+  const weak = (navigator.hardwareConcurrency || 8) <= 4 ||
+               (navigator.deviceMemory || 8) <= 2 ||
+               (navigator.connection && navigator.connection.saveData);
+  if (weak) document.documentElement.classList.add('lite');
 }
 
 function toggleTheme() {
-  const currentTheme = document.documentElement.getAttribute('data-theme');
-  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', newTheme);
+  const root = document.documentElement;
+  const newTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.classList.add('theme-anim');
+  root.setAttribute('data-theme', newTheme);
   localStorage.setItem('site-theme', newTheme);
   updateThemeIcon(newTheme);
+  setTimeout(() => root.classList.remove('theme-anim'), 450);
 }
 
 function updateThemeIcon(theme) {
   const themeBtn = document.getElementById('theme-icon');
   if (themeBtn) {
-    themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+    themeBtn.textContent = theme === 'dark' ? '☀' : '☾';
   }
 }
 
 /* =========================================================
    SECURITY & AUTHENTICATION (STRICT LOCK FIX)
    ========================================================= */
-const USER_PIN = "191006"; // PIN 6 Digit untuk Chelsa
-const DEV_PIN  = "200511"; // PIN Khusus Dev Raihan
+/* Password disimpan sebagai hash SHA-256 (bukan teks asli), huruf besar/kecil tidak berpengaruh.
+   Ganti password: buka lock.html, tekan F12 > Console, ketik:
+     hashPassword("passwordbaru").then(console.log)
+   lalu tempel hasilnya ke USER_PASS_HASH / DEV_PASS_HASH di bawah. */
+const PASS_SALT      = 'bday-chelsa::';
+const USER_PASS_HASH = 'ba3dfd4ce2b658829313583fa859893794a67574dcd28e368cd65a48bb7be876'; // password Chelsa
+const DEV_PASS_HASH  = '6cbf2317c1f1c4aba1b66902e970b4abbe67f631956eb945d3fc5dcda2629ee9'; // password dev Raihan
+const MAX_TRIES = 5;
 
-let enteredPin = "";
 let isNavigating = false; // Penanda agar tidak terkunci saat pindah halaman internal
 
-function pressNum(num) {
-  if (enteredPin.length < 6) {
-    enteredPin += num;
-    updatePinDots();
-  }
-  if (enteredPin.length === 6) {
-    setTimeout(verifyPin, 100);
-  }
-}
-
-function clearPin() {
-  enteredPin = "";
-  updatePinDots();
-}
-
-function updatePinDots() {
-  const dots = document.querySelectorAll('.pin-dot');
-  dots.forEach((dot, idx) => {
-    if (idx < enteredPin.length) {
-      dot.classList.add('filled');
-    } else {
-      dot.classList.remove('filled');
+function sha256Fallback(str) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const rr = (v, n) => (v >>> n) | (v << (32 - n));
+  const bytes = unescape(encodeURIComponent(str)), len = bytes.length, words = [];
+  for (let i = 0; i < len; i++) words[i >> 2] |= bytes.charCodeAt(i) << (24 - (i % 4) * 8);
+  words[len >> 2] |= 0x80 << (24 - (len % 4) * 8);
+  words[(((len + 8) >> 6) + 1) * 16 - 1] = len * 8;
+  const w = new Array(64);
+  for (let j = 0; j < words.length; j += 16) {
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      if (i < 16) w[i] = words[j + i] | 0;
+      else {
+        const s0 = rr(w[i-15], 7) ^ rr(w[i-15], 18) ^ (w[i-15] >>> 3);
+        const s1 = rr(w[i-2], 17) ^ rr(w[i-2], 19) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      const t1 = (h + (rr(e,6) ^ rr(e,11) ^ rr(e,25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((rr(a,2) ^ rr(a,13) ^ rr(a,22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
     }
-  });
+    H[0] = (H[0]+a)|0; H[1] = (H[1]+b)|0; H[2] = (H[2]+c)|0; H[3] = (H[3]+d)|0;
+    H[4] = (H[4]+e)|0; H[5] = (H[5]+f)|0; H[6] = (H[6]+g)|0; H[7] = (H[7]+h)|0;
+  }
+  return H.map(x => ('00000000' + (x >>> 0).toString(16)).slice(-8)).join('');
 }
 
-function verifyPin() {
-  if (enteredPin === USER_PIN) {
-    isNavigating = true; // Tandai navigasi resmi
+async function sha256Hex(str) {
+  try {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) { /* pakai cadangan */ }
+  return sha256Fallback(str);
+}
+
+function hashPassword(p) {
+  return sha256Hex(PASS_SALT + String(p || '').trim().toLowerCase());
+}
+
+/* ---- batas percobaan (tersimpan, refresh tidak mereset) ---- */
+function lockRemaining() {
+  const until = parseInt(localStorage.getItem('lock_until') || '0', 10);
+  return Math.max(0, until - Date.now());
+}
+function registerFail() {
+  const n = (parseInt(localStorage.getItem('lock_fails') || '0', 10)) + 1;
+  localStorage.setItem('lock_fails', String(n));
+  if (n >= MAX_TRIES) {
+    const secs = Math.min(300, 30 * Math.floor(n / MAX_TRIES));
+    localStorage.setItem('lock_until', String(Date.now() + secs * 1000));
+  }
+  return n;
+}
+function clearFails() {
+  localStorage.removeItem('lock_fails');
+  localStorage.removeItem('lock_until');
+}
+
+let lockTimer = null;
+function setPassMsg(text) {
+  const el = document.getElementById('pass-msg');
+  if (el) el.textContent = text || '';
+}
+function showLockCountdown() {
+  clearInterval(lockTimer);
+  const btn = document.getElementById('pass-btn');
+  const tick = () => {
+    const ms = lockRemaining();
+    if (ms <= 0) {
+      clearInterval(lockTimer);
+      setPassMsg('');
+      if (btn) btn.disabled = false;
+      return;
+    }
+    if (btn) btn.disabled = true;
+    setPassMsg('Terlalu banyak percobaan. Coba lagi dalam ' + Math.ceil(ms / 1000) + ' detik.');
+  };
+  tick();
+  lockTimer = setInterval(tick, 500);
+}
+
+function togglePassVisibility() {
+  const input = document.getElementById('pass-input');
+  const eye = document.getElementById('pass-eye');
+  if (!input) return;
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  if (eye) { eye.textContent = show ? 'Tutup' : 'Lihat'; eye.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password'); }
+}
+
+function passwordWrong() {
+  const n = registerFail();
+  const card = document.querySelector('.app-card');
+  if (card) {
+    card.classList.add('shake');
+    setTimeout(() => card.classList.remove('shake'), 450);
+  }
+  const input = document.getElementById('pass-input');
+  if (input) { input.value = ''; input.focus(); }
+  if (lockRemaining() > 0) showLockCountdown();
+  else setPassMsg('Password salah. Sisa percobaan: ' + (MAX_TRIES - n));
+}
+
+async function submitPassword(e) {
+  if (e) e.preventDefault();
+  const input = document.getElementById('pass-input');
+  const btn = document.getElementById('pass-btn');
+  if (!input) return false;
+
+  if (lockRemaining() > 0) { showLockCountdown(); return false; }
+  if (!input.value.trim()) { setPassMsg('Isi password dulu yaa 🌸'); return false; }
+
+  if (btn) btn.disabled = true;
+  const h = await hashPassword(input.value);
+
+  if (h === USER_PASS_HASH) {
+    clearFails();
+    isNavigating = true;
     sessionStorage.setItem('unlocked', 'true');
     localStorage.setItem('audio_playing', 'true');
-    localStorage.setItem('audio_current_time', '0'); // Reset musik mulai dari awal (detik 0)
+    localStorage.setItem('audio_current_time', '0');
     sessionStorage.removeItem('dev_bypass');
+    sessionStorage.removeItem('revisit');
     window.location.href = "countdown.html";
-  } else if (enteredPin === DEV_PIN) {
-    isNavigating = true; // Tandai navigasi resmi
+  } else if (h === DEV_PASS_HASH) {
+    clearFails();
+    isNavigating = true;
     sessionStorage.setItem('unlocked', 'true');
     localStorage.setItem('audio_playing', 'true');
-    localStorage.setItem('audio_current_time', '0'); // Reset musik mulai dari awal (detik 0)
+    localStorage.setItem('audio_current_time', '0');
     sessionStorage.setItem('dev_bypass', 'true');
+    sessionStorage.removeItem('revisit');
     window.location.href = "index.html";
   } else {
-    const card = document.querySelector('.app-card');
-    if (card) {
-      card.classList.add('shake');
-      setTimeout(() => {
-        card.classList.remove('shake');
-        clearPin();
-      }, 400);
-    }
+    passwordWrong();
+    if (btn && lockRemaining() <= 0) btn.disabled = false;
   }
+  return false;
 }
 
 function checkAuth() {
@@ -93,6 +528,7 @@ function checkAuth() {
 function relockPage() {
   sessionStorage.removeItem('unlocked');
   sessionStorage.removeItem('dev_bypass');
+  sessionStorage.removeItem('revisit');
   window.location.href = "lock.html";
 }
 
@@ -100,6 +536,7 @@ function relockPage() {
 window.addEventListener('beforeunload', () => {
   if (!isNavigating) {
     sessionStorage.removeItem('unlocked');
+    sessionStorage.removeItem('revisit');
   }
 });
 
@@ -112,57 +549,59 @@ document.addEventListener('click', (e) => {
 });
 
 /* =========================================================
-   COUNTDOWN TIMER & LOCK LOGIC
+   COUNTDOWN OTOMATIS (tanggal diatur di birthday.js)
    ========================================================= */
-let isTimeReached = false;
-let globalTargetTime = 0;
+let currentBirthday = null;
 
-function startCountdown(targetDateStr) {
-  globalTargetTime = new Date(targetDateStr).getTime();
+function startBirthdayCountdown() {
+  let lastStatus = null;
+  const pad = (n) => (n < 10 ? '0' + n : '' + n);
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
 
-  function updateTimer() {
-    const now = new Date().getTime();
-    const diff = globalTargetTime - now;
+  function applyStatusUI(s) {
+    const dateLabel = BirthdayGate.formatDate(s.target);
+    const btn = document.getElementById('open-btn');
+    const revisit = document.getElementById('revisit-btn');
+    if (revisit) revisit.hidden = s.status !== 'passed';
+    document.body.setAttribute('data-birthday', s.status);
 
-    if (diff <= 0) {
-      isTimeReached = true;
-      if (document.getElementById('days')) {
-        document.getElementById('days').innerText = '00';
-        document.getElementById('hours').innerText = '00';
-        document.getElementById('minutes').innerText = '00';
-        document.getElementById('seconds').innerText = '00';
-      }
-      return;
-    }
-
-    isTimeReached = false;
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-    if (document.getElementById('days')) {
-      document.getElementById('days').innerText = days < 10 ? '0' + days : days;
-      document.getElementById('hours').innerText = hours < 10 ? '0' + hours : hours;
-      document.getElementById('minutes').innerText = minutes < 10 ? '0' + minutes : minutes;
-      document.getElementById('seconds').innerText = seconds < 10 ? '0' + seconds : seconds;
+    if (s.status === 'open') {
+      setText('cd-title', 'Hari Ini Harinya!');
+      setText('cd-subtitle', 'Selamat ulang tahun! Kejutanmu sudah bisa dibuka sekarang.');
+      if (btn) { btn.textContent = 'Buka Kejutan'; btn.classList.remove('is-locked'); }
+    } else if (s.status === 'passed') {
+      setText('cd-title', 'Ulang Tahunmu Sudah Lewat');
+      setText('cd-subtitle', 'Kejutan ini sudah ditutup dan akan terbuka otomatis lagi pada ' + dateLabel + '. Sampai ketemu tahun depan! Kalau kangen, kamu tetap bisa masuk lewat tombol di bawah.');
+      setText('notice-title', 'Sudah Ditutup');
+      setText('notice-text', 'Kejutan tahun ini sudah selesai. Website akan terbuka otomatis lagi pada ' + dateLabel + '.');
+      if (btn) { btn.textContent = 'Terkunci, buka lagi ' + dateLabel; btn.classList.add('is-locked'); }
+    } else {
+      setText('cd-title', 'Something Special Is Coming');
+      setText('cd-subtitle', 'Hitung mundur menuju hari ulang tahunmu.');
+      setText('notice-title', 'Belum Waktunya!');
+      setText('notice-text', 'Sabar yaa... Kejutan ini baru bisa dibuka pada tanggal ' + dateLabel + '. Tunggu sampai hitungan mundurnya selesai!');
+      if (btn) { btn.textContent = 'Buka Kejutan'; btn.classList.add('is-locked'); }
     }
   }
 
-  updateTimer();
-  setInterval(updateTimer, 1000);
+  function render() {
+    const s = BirthdayGate.getState();
+    currentBirthday = s;
+    if (s.status !== lastStatus) { lastStatus = s.status; applyStatusUI(s); }
+
+    const diff = s.status === 'open' ? 0 : Math.max(0, s.target.getTime() - Date.now());
+    setText('days',    pad(Math.floor(diff / 86400000)));
+    setText('hours',   pad(Math.floor((diff % 86400000) / 3600000)));
+    setText('minutes', pad(Math.floor((diff % 3600000) / 60000)));
+    setText('seconds', pad(Math.floor((diff % 60000) / 1000)));
+  }
+
+  render();
+  setInterval(render, 1000);
 }
 
-function handleOpenClick() {
-  const now = new Date().getTime();
-  const isDev = sessionStorage.getItem('dev_bypass') === 'true';
-
-  if (now >= globalTargetTime || isTimeReached || isDev) {
-    isNavigating = true;
-    window.location.href = "index.html";
-  } else {
-    showModal();
-  }
+function canOpenSurprise() {
+  return BirthdayGate.isDev() || BirthdayGate.getState().status === 'open';
 }
 
 function showModal() {
@@ -186,7 +625,7 @@ function toggleAudio() {
 
   if (audio.paused) {
     audio.play().then(() => {
-      if (btn) btn.textContent = '⏸';
+      if (btn) btn.textContent = '❚❚';
       localStorage.setItem('audio_playing', 'true');
     }).catch(err => {
       console.log("Autoplay terhalang:", err);
@@ -215,14 +654,14 @@ function initContinuousAudio() {
     if (playPromise !== undefined) {
       playPromise.then(() => {
         const btn = document.getElementById('play-icon');
-        if (btn) btn.textContent = '⏸';
+        if (btn) btn.textContent = '❚❚';
         localStorage.setItem('audio_playing', 'true');
       }).catch(() => {
         // Jika browser memblokir autoplay tanpa interaksi, pemicu klik 1x
         const playOnClick = () => {
           audio.play().then(() => {
             const btn = document.getElementById('play-icon');
-            if (btn) btn.textContent = '⏸';
+            if (btn) btn.textContent = '❚❚';
             localStorage.setItem('audio_playing', 'true');
           });
         };
@@ -234,7 +673,15 @@ function initContinuousAudio() {
     if (btn) btn.textContent = '▶';
   }
 
+  let lastSave = 0;
   audio.addEventListener('timeupdate', () => {
+    const now = Date.now();
+    if (now - lastSave > 1000) {
+      lastSave = now;
+      localStorage.setItem('audio_current_time', audio.currentTime);
+    }
+  });
+  window.addEventListener('pagehide', () => {
     localStorage.setItem('audio_current_time', audio.currentTime);
   });
 }
@@ -242,6 +689,18 @@ function initContinuousAudio() {
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initContinuousAudio();
+
+  /* gambar galeri didekode di luar thread utama */
+  document.querySelectorAll('.gallery-item img').forEach(img => { img.decoding = 'async'; });
+
+  /* halaman lock: lanjutkan hitung mundur jika sedang diblokir, fokus input di desktop */
+  if (document.getElementById('pass-form')) {
+    if (lockRemaining() > 0) showLockCountdown();
+    else if (window.matchMedia('(hover: hover)').matches) {
+      const input = document.getElementById('pass-input');
+      if (input) input.focus();
+    }
+  }
 });
 
 /* =========================================================
@@ -252,7 +711,7 @@ function sendToWhatsApp() {
   const userText = messageInput ? messageInput.value.trim() : "";
 
   if (!userText) {
-    alert("Tulis pesannya dulu yaa sebelum dikirim! 😊");
+    alert("Tulis pesannya dulu yaa sebelum dikirim!");
     return;
   }
 
@@ -266,3 +725,1322 @@ function sendToWhatsApp() {
   const waUrl = `https://wa.me/${myPhoneNumber}?text=${formattedText}`;
   window.open(waUrl, '_blank');
 }
+
+
+/* ============ EXTRAS: amplop, vinyl, geser foto, kelopak ============ */
+/* =========================================================
+   EXTRAS.JS — tambahan interaksi (file baru)
+   Tidak mengubah script.js. Semua fitur aman dilewati bila
+   elemen terkait tidak ada di halaman tersebut.
+
+   1. Amplop surat      (index.html)
+   2. Vinyl + progress  (halaman yang punya player musik)
+   3. Geser antar foto  (memories.html)
+   4. Kelopak & hati yang jatuh pelan (semua halaman)
+   5. Polaroid 3D + 5x ketuk = kejutan (index.html)
+   6. Getar HP saat password salah (lock.html)
+   7. Muncul halus saat di-scroll (galeri, kotak balasan, playlist)
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lite = document.documentElement.classList.contains('lite');
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var ready = function (fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  };
+
+  /* ---------- 4. Kelopak & hati ---------- */
+  function initPetals() {
+    if (reduce || lite) return;
+    var layer = document.createElement('div');
+    layer.className = 'petals';
+    layer.setAttribute('aria-hidden', 'true');
+    var icons = ['🌸', '💗', '🌸', '💗'];
+    var n = window.innerWidth < 600 ? 5 : 8;
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('span');
+      s.className = 'petal';
+      s.textContent = icons[i % icons.length];
+      s.style.left = rand(0, 100).toFixed(1) + '%';
+      s.style.fontSize = rand(14, 24).toFixed(0) + 'px';
+      s.style.setProperty('--dx', rand(-90, 90).toFixed(0) + 'px');
+      s.style.animationDuration = rand(13, 24).toFixed(1) + 's';
+      s.style.animationDelay = (-rand(0, 22)).toFixed(1) + 's';
+      layer.appendChild(s);
+    }
+    document.body.appendChild(layer);
+  }
+
+  /* ---------- 1. Amplop surat ---------- */
+  function initEnvelope() {
+    var letter = document.querySelector('.wishes-card');
+    if (!letter || !letter.parentNode) return;
+
+    letter.classList.add('letter-sealed');
+
+    var env = document.createElement('button');
+    env.type = 'button';
+    env.className = 'envelope';
+    env.setAttribute('aria-label', 'Buka surat');
+    env.innerHTML =
+      '<span class="env-back"></span>' +
+      '<span class="env-paper"><i></i><i></i><i></i><i></i></span>' +
+      '<span class="env-pocket"><span class="env-pocket-in"></span></span>' +
+      '<span class="env-flap"><span class="env-flap-in"></span></span>' +
+      '<span class="env-seal">♥</span>' +
+      '<span class="env-hint">Ketuk untuk membuka</span>';
+    letter.parentNode.insertBefore(env, letter);
+
+    env.addEventListener('click', function () {
+      env.classList.add('open');
+      if (navigator.vibrate) navigator.vibrate(15);
+
+      setTimeout(function () {
+        if (typeof confetti === 'function') {
+          var r = env.getBoundingClientRect();
+          confetti({
+            particleCount: 80,
+            spread: 75,
+            startVelocity: 38,
+            origin: {
+              x: (r.left + r.width / 2) / window.innerWidth,
+              y: Math.min(0.85, (r.top + r.height / 2) / window.innerHeight)
+            },
+            colors: ['#f2457f', '#ff7aa8', '#ffa8c6', '#ffd0e0', '#ffffff'], disableForReducedMotion: true
+          });
+        }
+        env.classList.add('gone');
+        letter.classList.remove('letter-sealed');
+        letter.scrollTop = 0;
+        if (letter.scrollIntoView && window.innerWidth < 900) {
+          letter.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+        }
+      }, reduce ? 0 : 1250);
+    }, { once: true });
+  }
+
+  /* ---------- 2. Vinyl + progress ---------- */
+  function initPlayer() {
+    var bar = document.querySelector('.audio-player-float');
+    var audio = document.getElementById('bg-audio');
+    if (!bar || !audio) return;
+
+    var btn = bar.querySelector('.play-btn-circle');
+    var vinyl = document.createElement('div');
+    vinyl.className = 'vinyl';
+    vinyl.setAttribute('aria-hidden', 'true');
+    if (btn) btn.insertAdjacentElement('afterend', vinyl); else bar.insertBefore(vinyl, bar.firstChild);
+
+    var prog = document.createElement('div');
+    prog.className = 'progress';
+    prog.setAttribute('role', 'progressbar');
+    prog.innerHTML = '<i></i>';
+    bar.appendChild(prog);
+    var fill = prog.firstChild;
+
+    var sync = function () { bar.classList.toggle('playing', !audio.paused); };
+    ['play', 'playing', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, sync); });
+    sync();
+
+    audio.addEventListener('timeupdate', function () {
+      if (audio.duration) fill.style.transform = 'scaleX(' + (audio.currentTime / audio.duration).toFixed(4) + ')';
+    });
+
+    prog.addEventListener('click', function (e) {
+      var r = prog.getBoundingClientRect();
+      if (audio.duration) audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * audio.duration;
+    });
+  }
+
+  /* ---------- 3. Geser antar foto di lightbox ---------- */
+  function initLightboxNav() {
+    var lb = document.getElementById('lightbox');
+    if (!lb || typeof window.openMediaLightbox !== 'function') return;
+
+    var items = Array.prototype.slice.call(document.querySelectorAll('.gallery-item'));
+    var idx = -1;
+    var origOpen = window.openMediaLightbox;
+    var typeOf = function (el) { return el.classList.contains('video-item') ? 'video' : 'image'; };
+
+    var count = document.createElement('div');
+    count.className = 'lb-count';
+    lb.appendChild(count);
+
+    document.addEventListener('cms:gallery', function () { items = Array.prototype.slice.call(document.querySelectorAll('.gallery-item')); });
+
+    var update = function () { count.textContent = (idx + 1) + ' / ' + items.length; };
+
+    function mkBtn(cls, label, aria, fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lb-nav ' + cls;
+      b.textContent = label;
+      b.setAttribute('aria-label', aria);
+      b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+      lb.appendChild(b);
+    }
+
+    function go(d) {
+      if (!lb.classList.contains('active') || idx < 0) return;
+      var n = (idx + d + items.length) % items.length;
+      var el = items[n];
+      var keep = false;
+      try { keep = !!wasAudioPlayingBeforeVideo; } catch (e) {}
+      idx = n;
+      update();
+      origOpen(el, typeOf(el));
+      /* pertahankan status "musik perlu dilanjutkan setelah video ditutup" */
+      try { if (keep) wasAudioPlayingBeforeVideo = true; } catch (e) {}
+    }
+
+    window.openMediaLightbox = function (el) {
+      idx = items.indexOf(el);
+      update();
+      return origOpen.apply(this, arguments);
+    };
+
+    mkBtn('lb-prev', '‹', 'Sebelumnya', function () { go(-1); });
+    mkBtn('lb-next', '›', 'Berikutnya', function () { go(1); });
+
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('active')) return;
+      if (e.key === 'ArrowLeft') go(-1);
+      else if (e.key === 'ArrowRight') go(1);
+      else if (e.key === 'Escape' && typeof closeLightbox === 'function') closeLightbox();
+    });
+
+    var sx = 0, sy = 0;
+    lb.addEventListener('touchstart', function (e) {
+      sx = e.changedTouches[0].clientX;
+      sy = e.changedTouches[0].clientY;
+    }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - sx;
+      var dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  /* ---------- 5. Polaroid 3D + kejutan ketuk 5x ---------- */
+  function initPolaroid() {
+    var av = document.querySelector('.avatar-container');
+    if (!av) return;
+
+    if (!reduce && window.matchMedia('(hover: hover)').matches) {
+      var queued = false, px = 0, py = 0;
+      av.addEventListener('pointermove', function (e) {
+        px = e.clientX; py = e.clientY;
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          var r = av.getBoundingClientRect();
+          var x = (px - r.left) / r.width - 0.5;
+          var y = (py - r.top) / r.height - 0.5;
+          av.style.setProperty('--ry', (x * 18).toFixed(1) + 'deg');
+          av.style.setProperty('--rx', (-y * 18).toFixed(1) + 'deg');
+        });
+      });
+      av.addEventListener('pointerleave', function () {
+        av.style.setProperty('--ry', '0deg');
+        av.style.setProperty('--rx', '0deg');
+      });
+    }
+
+    var taps = 0, timer = null;
+    av.addEventListener('click', function () {
+      taps++;
+      clearTimeout(timer);
+      timer = setTimeout(function () { taps = 0; }, 2500);
+      if (taps >= 5) {
+        taps = 0;
+        if (typeof confetti !== 'function') return;
+        var opts = {
+          particleCount: 90, spread: 100, startVelocity: 45, origin: { y: 0.55 },
+          colors: ['#f2457f', '#ff7aa8', '#ffffff']
+        };
+        try {
+          opts.shapes = [confetti.shapeFromText({ text: '💗', scalar: 2 }), confetti.shapeFromText({ text: '🌸', scalar: 2 })];
+          opts.scalar = 2;
+        } catch (e) {}
+        confetti(opts);
+        if (navigator.vibrate) navigator.vibrate([30, 40, 30, 40, 60]);
+      }
+    });
+  }
+
+  /* ---------- 6. Getar HP ---------- */
+  function initHaptics() {
+    if (!navigator.vibrate) return;
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.num-btn')) navigator.vibrate(8);
+    });
+    var card = document.querySelector('.app-card');
+    if (card && document.querySelector('.pass-form') && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (card.classList.contains('shake')) navigator.vibrate([70, 40, 70]);
+      }).observe(card, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  /* ---------- 7. Muncul halus saat di-scroll ---------- */
+  function initReveal() {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var els = document.querySelectorAll('.gallery-item, .reply-box, .spotify-embed-card');
+    if (!els.length) return;
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        io.unobserve(el);
+        el.style.transitionDelay = ((el._i % 6) * 70) + 'ms';
+        el.classList.add('rv-in');
+        /* lepas kelas setelah selesai supaya efek hover tidak ikut lambat */
+        setTimeout(function () {
+          el.classList.remove('rv', 'rv-in');
+          el.style.transitionDelay = '';
+        }, 1000);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    Array.prototype.forEach.call(els, function (el, i) {
+      el._i = i;
+      el.classList.add('rv');
+      io.observe(el);
+    });
+  }
+
+  ready(function () {
+    initPetals();
+    initReveal();
+    initEnvelope();
+    initPlayer();
+    initLightboxNav();
+    initPolaroid();
+    initHaptics();
+  });
+})();
+
+
+/* ============ UPGRADE: animasi tambahan ============ */
+/* =========================================================
+   UPGRADE.JS — animasi tambahan (file baru, tidak mengubah script.js)
+   Semua aman dilewati bila elemen tidak ada.
+   1. Blob melayang + sorotan kursor     5. Ripple & tombol magnet
+   2. Bar progres scroll                 6. Hati saat klik
+   3. Judul muncul kata demi kata        7. Angka countdown berganti halus
+   4. Transisi halaman                   8. Statistik kenangan
+   ========================================================= */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lite = document.documentElement.classList.contains('lite');
+  var hover = window.matchMedia && matchMedia('(hover: hover)').matches;
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var ready = function (fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); };
+  var add = function (tag, cls) { var e = document.createElement(tag); e.className = cls; document.body.appendChild(e); return e; };
+
+  function blobsAndGlow() {
+    if (reduce || lite) return;
+    if (!hover) return;
+    var g = add('div', 'fx-glow'), x = 0, y = 0, q = false;
+    window.addEventListener('pointermove', function (e) {
+      x = e.clientX; y = e.clientY; g.classList.add('on');
+      if (q) return; q = true;
+      requestAnimationFrame(function () { q = false; g.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; });
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () { g.classList.remove('on'); });
+  }
+
+  function progress() {
+    var bar = add('div', 'fx-progress'), q = false;
+    function upd() {
+      q = false;
+      var h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')';
+    }
+    window.addEventListener('scroll', function () { if (!q) { q = true; requestAnimationFrame(upd); } }, { passive: true });
+  }
+
+  /* kata demi kata; teks di dalam <i> (gradien) dibiarkan agar efek warnanya aman */
+  function splitTitle() {
+    if (reduce) return;
+    var h = document.querySelector('.app-card h1.title-serif');
+    if (!h) return;
+    var n = 0;
+    Array.prototype.slice.call(h.childNodes).forEach(function (node) {
+      if (node.nodeType !== 3) return;
+      var frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(function (part) {
+        if (!part.trim()) { frag.appendChild(document.createTextNode(part)); return; }
+        var s = document.createElement('span');
+        s.className = 'w-in'; s.style.setProperty('--i', n++); s.textContent = part;
+        frag.appendChild(s);
+      });
+      h.replaceChild(frag, node);
+    });
+  }
+
+  function pageTransition() {
+    var veil = add('div', 'fx-veil');
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey) return;
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/.test(href)) return;
+      e.preventDefault();
+      veil.classList.add('on');
+      setTimeout(function () { location.href = href; }, reduce ? 0 : 320);
+    });
+    window.addEventListener('pageshow', function () { veil.classList.remove('on'); });
+  }
+
+  function ripple() {
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest && e.target.closest('.btn-primary, .nav-btn, .icon-btn, .play-btn-circle');
+      if (!t || t.disabled) return;
+      var r = t.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+      var s = document.createElement('span');
+      s.className = 'fx-ripple';
+      s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+      t.appendChild(s);
+      setTimeout(function () { s.remove(); }, 700);
+    });
+  }
+
+  function magnet() {
+    if (reduce || !hover) return;
+    document.querySelectorAll('.btn-primary:not(.is-locked), .top-nav-fixed .nav-btn').forEach(function (b) {
+      b.classList.add('fx-mag');
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * .12).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * .22).toFixed(1) + 'px)';
+      });
+      b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+    });
+  }
+
+  function clickHearts() {
+    if (reduce || lite) return;
+    var last = 0;
+    document.addEventListener('pointerdown', function (e) {
+      var now = Date.now();
+      if (now - last < 160 || (e.target.closest && e.target.closest('input, textarea, video, .wishes-card'))) return;
+      last = now;
+      for (var i = 0; i < 5; i++) {
+        var h = document.createElement('span');
+        h.className = 'fx-heart'; h.textContent = '♥';
+        h.style.left = e.clientX + 'px'; h.style.top = e.clientY + 'px';
+        h.style.fontSize = rand(11, 22).toFixed(0) + 'px';
+        h.style.setProperty('--x', rand(-60, 60).toFixed(0) + 'px');
+        h.style.setProperty('--y', rand(-110, -40).toFixed(0) + 'px');
+        h.style.setProperty('--r', rand(-40, 40).toFixed(0) + 'deg');
+        h.style.setProperty('--d', rand(.8, 1.3).toFixed(2) + 's');
+        document.body.appendChild(h);
+        setTimeout(function (el) { el.remove(); }.bind(null, h), 1400);
+      }
+    });
+  }
+
+  function countdownTick() {
+    if (!window.MutationObserver) return;
+    ['seconds', 'minutes', 'hours', 'days'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      new MutationObserver(function () {
+        el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+      }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+  }
+
+  function memStats() {
+    var sub = document.querySelector('.memory-card-wide p.subtitle');
+    if (!sub) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'mem-stats';
+    sub.insertAdjacentElement('afterend', wrap);
+    function upd() {
+      var g = window.GALLERY;
+      if (document.getElementById('folder-grid')) {
+        if (!g) return;
+        var n = 0, v = 0;
+        g.forEach(function (f) { f.items.forEach(function (i) { n++; if (i.type === 'video') v++; }); });
+        wrap.innerHTML = '<span>' + g.length + ' folder</span><span>' + (n - v) + ' foto</span><span>' + v + ' video</span>';
+        return;
+      }
+      var all = document.querySelectorAll('.gallery-item').length, vv = document.querySelectorAll('.gallery-item.video-item').length;
+      wrap.innerHTML = '<span>' + (all - vv) + ' foto</span><span>' + vv + ' video</span>';
+    }
+    upd();
+    document.addEventListener('cms:gallery', upd);
+    document.addEventListener('cms:folders', upd);
+  }
+
+  /* video hanya dimuat saat mendekati layar (hemat data & CPU) */
+  function lazyVideos() {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var v = en.target; io.unobserve(v);
+        v.preload = 'metadata'; v.src = v.dataset.src + '#t=0.1';
+      });
+    }, { rootMargin: '300px' });
+    function scan() {
+      document.querySelectorAll('.gallery-item video').forEach(function (v) {
+        var s = v.getAttribute('src');
+        if (v.dataset.lz || !s) return;
+        v.dataset.lz = '1'; v.dataset.src = s; v.removeAttribute('src'); v.preload = 'none'; io.observe(v);
+      });
+    }
+    scan();
+    document.addEventListener('cms:gallery', scan);
+  }
+
+  /* stiker kecil di sekitar foto */
+  function stickers() {
+    var av = document.querySelector('.avatar-container');
+    if (av) av.insertAdjacentHTML('beforeend', '<i class="stk s1" aria-hidden="true">Happy<br>Birthday</i><i class="stk s2" aria-hidden="true">♥</i><i class="stk s3" aria-hidden="true">✿</i>');
+  }
+
+  ready(function () {
+    lazyVideos(); stickers(); blobsAndGlow(); progress(); splitTitle(); pageTransition();
+    ripple(); magnet(); clickHearts(); countdownTick(); memStats();
+  });
+})();
+
+
+/* ============ GALLERY: halaman folder (memories.html) ============ */
+/* =========================================================
+   GALLERY PAGE — daftar folder animasi + isi folder.
+   Data dari Firebase (folders) atau DEFAULT_FOLDERS.
+   Judul folder & judul foto diatur lewat panel Admin.
+   ========================================================= */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lite = document.documentElement.classList.contains('lite');
+
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  var ICON_FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6a2 2 0 0 1 1.5.7L12 7h6.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
+
+  function init() {
+    var grid = document.getElementById('folder-grid');
+    var view = document.getElementById('folder-view');
+    var home = document.getElementById('folder-home');
+    var items = document.getElementById('fv-grid');
+    if (!grid || !view || !home || !items) return;
+
+    var card = grid.closest('.app-card');
+    var folders = [];
+    var openId = null;
+
+    function publish() {
+      window.GALLERY = folders;
+      document.dispatchEvent(new CustomEvent('cms:folders'));
+    }
+
+    /* ---------- kartu folder ---------- */
+    function preview(it) {
+      if (it.type === 'video') {
+        if (lite) {
+          var ph = h('div', 'fd-vid');
+          ph.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
+          return ph;
+        }
+        var v = document.createElement('video');
+        v.muted = true; v.preload = 'metadata'; v.setAttribute('playsinline', '');
+        v.src = it.url + '#t=0.1';
+        return v;
+      }
+      var im = document.createElement('img');
+      im.src = it.url; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+      return im;
+    }
+
+    function folderCard(f, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'folder-card';
+      b.setAttribute('data-tone', f.tone || 'rose');
+      b.setAttribute('data-id', f.id);
+      b.style.setProperty('--i', i);
+      b.setAttribute('aria-label', 'Buka folder ' + f.name);
+
+      var fd = h('div', 'fd');
+      var back = h('div', 'fd-back');
+      back.appendChild(h('i', 'fd-tab'));
+      fd.appendChild(back);
+
+      var shown = 0;
+      for (var k = 0; k < f.items.length && shown < 3; k++) {
+        var el = preview(f.items[k]);
+        if (!el) continue;
+        var p = h('div', 'fd-paper p' + (shown + 1));
+        p.appendChild(el);
+        fd.appendChild(p);
+        shown++;
+      }
+      if (!shown) {
+        var e = h('div', 'fd-paper p2 empty');
+        e.innerHTML = ICON_FOLDER;
+        fd.appendChild(e);
+      }
+
+      fd.appendChild(h('div', 'fd-front'));
+      fd.appendChild(h('span', 'fd-count', f.items.length + ' berkas'));
+      b.appendChild(fd);
+      b.appendChild(h('h3', 'fd-name', f.name));
+      if (f.desc) b.appendChild(h('p', 'fd-desc', f.desc));
+
+      b.addEventListener('click', function () { go(f.id, b); });
+      return b;
+    }
+
+    function renderHome() {
+      grid.textContent = '';
+      if (!folders.length) {
+        grid.appendChild(h('p', 'fd-empty', 'Belum ada folder. Tambahkan lewat panel Admin.'));
+        return;
+      }
+      var frag = document.createDocumentFragment();
+      folders.forEach(function (f, i) { frag.appendChild(folderCard(f, i)); });
+      grid.appendChild(frag);
+    }
+
+    /* ---------- isi folder ---------- */
+    function itemEl(it, i) {
+      var vid = it.type === 'video';
+      var d = document.createElement('div');
+      d.className = 'gallery-item' + (vid ? ' video-item' : '') + (it.caption ? ' has-cap' : '') +
+        (it.size === 'big' ? ' grid-big' : it.size === 'wide' ? ' grid-wide' : it.size === 'tall' ? ' grid-tall' : '');
+      d.style.setProperty('--i', i);
+      d.setAttribute('onclick', "openMediaLightbox(this, '" + (vid ? 'video' : 'image') + "')");
+      d.dataset.caption = it.caption || '';
+      var m;
+      if (vid) {
+        m = document.createElement('video');
+        m.src = it.url; m.preload = 'metadata'; m.muted = true; m.setAttribute('playsinline', '');
+      } else {
+        m = document.createElement('img');
+        m.src = it.url; m.alt = it.caption || ('Foto ' + (i + 1)); m.loading = 'lazy'; m.decoding = 'async';
+      }
+      d.appendChild(m);
+      if (vid) d.appendChild(h('div', 'video-badge', 'Video'));
+      d.appendChild(h('div', 'gallery-overlay', vid ? 'Putar Video' : 'Zoom'));
+      if (it.caption) d.appendChild(h('div', 'gallery-caption', it.caption));
+      return d;
+    }
+
+    function renderView(f) {
+      document.getElementById('fv-name').textContent = f.name;
+      var dsc = document.getElementById('fv-desc');
+      dsc.textContent = f.desc || '';
+      dsc.hidden = !f.desc;
+      var photos = 0, vids = 0;
+      f.items.forEach(function (x) { if (x.type === 'video') vids++; else photos++; });
+      document.getElementById('fv-meta').textContent =
+        photos + ' foto' + (vids ? ' · ' + vids + ' video' : '');
+      view.setAttribute('data-tone', f.tone || 'rose');
+      items.textContent = '';
+      if (!f.items.length) {
+        items.appendChild(h('p', 'fd-empty', 'Folder ini masih kosong.'));
+      } else {
+        var frag = document.createDocumentFragment();
+        f.items.forEach(function (it, i) { frag.appendChild(itemEl(it, i)); });
+        items.appendChild(frag);
+      }
+      document.dispatchEvent(new CustomEvent('cms:gallery'));
+    }
+
+    /* ---------- navigasi (pakai hash supaya tombol Back browser jalan) ---------- */
+    function find(id) {
+      for (var i = 0; i < folders.length; i++) if (folders[i].id === id) return folders[i];
+      return null;
+    }
+
+    function show(id) {
+      var f = id ? find(id) : null;
+      openId = f ? f.id : null;
+      card.classList.toggle('in-folder', !!f);
+      if (f) {
+        renderView(f);
+        home.hidden = true;
+        view.hidden = false;
+        view.classList.remove('fv-in'); void view.offsetWidth; view.classList.add('fv-in');
+      } else {
+        view.hidden = true;
+        home.hidden = false;
+        var opening = grid.querySelector('.opening');
+        if (opening) opening.classList.remove('opening');
+        home.classList.remove('home-in'); void home.offsetWidth; home.classList.add('home-in');
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function go(id, el) {
+      if (reduce || !el) { location.hash = '#' + id; return; }
+      if (el.classList.contains('opening')) return;
+      el.classList.add('opening');
+      if (navigator.vibrate) navigator.vibrate(10);
+      setTimeout(function () { location.hash = '#' + id; }, 460);
+    }
+
+    function fromHash() {
+      var id = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+      show(id);
+    }
+
+    document.getElementById('fv-back').addEventListener('click', function () {
+      if (location.hash) location.hash = '';
+      else show(null);
+    });
+    window.addEventListener('hashchange', fromHash);
+    /* Esc menutup lightbox dulu; baru kalau lightbox tidak terbuka, Esc kembali ke daftar folder */
+    var lbWasOpen = false;
+    document.addEventListener('keydown', function (e) {
+      var lb = document.getElementById('lightbox');
+      lbWasOpen = !!(lb && lb.classList.contains('active'));
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && openId && !lbWasOpen) document.getElementById('fv-back').click();
+    });
+
+    /* ---------- muat data ---------- */
+    function load() {
+      folders = normalizeGallery(window.CMS && window.CMS.config);
+      window.GALLERY = folders;
+      renderHome();
+      if (openId && find(openId)) renderView(find(openId));
+      else if (openId) { location.hash = ''; }
+      publish();
+    }
+
+    load();
+    fromHash();
+    document.addEventListener('cms:folders-data', load);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+
+/* ============ ADMIN ============ */
+/* =========================================================
+   ADMIN — panel pengaturan di dalam index.html
+   (Firebase Auth + Firestore + Storage). Data: dokumen site/config.
+   Nilai awal dibaca langsung dari halaman yang sedang terbuka,
+   bukan lewat fetch(), supaya tetap jalan saat dibuka dari file://
+   ========================================================= */
+async function initAdmin() {
+
+const SALT = 'bday-chelsa::';
+const TONES = [['rose', 'Rose'], ['peach', 'Peach'], ['lilac', 'Lilac'], ['sky', 'Sky'], ['mint', 'Mint']];
+const SIZES = [['normal', 'Kotak'], ['wide', 'Lebar'], ['tall', 'Tinggi'], ['big', 'Besar']];
+const TITLES = {
+  wishes: ['Kata-kata', 'Surat dan teks sambutan di halaman utama.'],
+  music:  ['Lagu latar', 'Musik yang diputar di semua halaman.'],
+  photo:  ['Foto utama', 'Foto di kartu ulang tahun dan animasi pembuka.'],
+  gal:    ['Gallery', 'Atur folder, judul folder, dan judul tiap foto atau video.'],
+  pl:     ['Playlist', 'Playlist, album, atau lagu dari Spotify.'],
+  pass:   ['Password', 'Ganti password untuk Chelsa dan untuk dev.']
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isVideo = (u) => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u || '');
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const uid = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+const IC = {
+  up:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>',
+  down:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg>',
+  del:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+  chev:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6a2 2 0 0 1 1.5.7L12 7h6.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>',
+  play:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',
+  plus:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  up2:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg>'
+};
+
+const cc = window.FIREBASE_CONFIG;
+if (!cc || !cc.apiKey || cc.apiKey.startsWith('ISI')) {
+  $('#login-msg').textContent = 'Isi dulu konfigurasi Firebase di script.js.';
+  $('#login-btn').disabled = true;
+  return;
+}
+const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const [{ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }, { getFirestore, doc, getDoc, setDoc }, { getStorage, ref, uploadBytesResumable, getDownloadURL }] =
+  await Promise.all(['app', 'auth', 'firestore', 'storage'].map((n) => import(B + 'firebase-' + n + '.js')));
+const app = initializeApp(cc, 'admin');
+const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
+const cfgRef = doc(db, 'site', 'config');
+
+let cfg = {};
+let gal = [];
+let lists = [];
+
+/* ---------------- util UI ---------------- */
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.className = 'toast'), 3400);
+}
+
+function markDirty(id, on = true) {
+  const p = $('#p-' + id); if (!p) return;
+  p.classList.toggle('dirty', on);
+  const t = $('.tab[data-tab="' + id + '"]'); if (t) t.classList.toggle('dirty', on);
+  const s = $('.sv-state', p); if (s) s.textContent = on ? 'Ada perubahan yang belum disimpan' : 'Semua sudah tersimpan';
+}
+
+async function save(part, label, id) {
+  const btn = id ? $('.sv-btn', $('#p-' + id)) : null;
+  if (btn) { btn.disabled = true; btn.classList.add('busy'); }
+  try {
+    await setDoc(cfgRef, { ...part, updatedAt: Date.now() }, { merge: true });
+    cfg = { ...cfg, ...part };
+    if (id) markDirty(id, false);
+    toast((label || 'Pengaturan') + ' tersimpan. Website langsung memakai data baru.');
+    return true;
+  } catch (e) {
+    toast('Gagal menyimpan: ' + (e.code || e.message), true);
+    return false;
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove('busy'); }
+  }
+}
+
+async function upload(file, folder) {
+  const clean = file.name.replace(/[^\w.\-]+/g, '_');
+  const r = ref(storage, folder + '/' + Date.now() + '-' + clean);
+  const task = uploadBytesResumable(r, file, { contentType: file.type });
+  return new Promise((res, rej) => {
+    task.on('state_changed',
+      (s) => { $('#upload-state').textContent = 'Mengunggah ' + file.name + ' ' + Math.round(s.bytesTransferred / s.totalBytes * 100) + '%'; $('#upload-state').classList.add('on'); },
+      (e) => { $('#upload-state').textContent = ''; $('#upload-state').classList.remove('on'); rej(e); },
+      async () => { $('#upload-state').textContent = ''; $('#upload-state').classList.remove('on'); res(await getDownloadURL(task.snapshot.ref)); });
+  });
+}
+async function safeUpload(file, folder) {
+  try { return await upload(file, folder); }
+  catch (e) { toast('Unggah gagal (' + (e.code || e.message) + '). Cek Storage aktif, atau pakai tautan/URL manual.', true); return null; }
+}
+
+async function hashPassword(p) {
+  if (!(window.crypto && crypto.subtle)) throw new Error('Butuh HTTPS atau localhost');
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SALT + String(p || '').trim().toLowerCase()));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------------- login ---------------- */
+$('#login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#login-msg').textContent = ''; $('#login-btn').disabled = true;
+  try { await signInWithEmailAndPassword(auth, $('#login-email').value.trim(), $('#login-pass').value); }
+  catch (err) { $('#login-msg').textContent = 'Email atau password salah.'; }
+  $('#login-btn').disabled = false;
+});
+$$('#adm [data-adm="logout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
+
+onAuthStateChanged(auth, async (user) => {
+  $('#login-view').hidden = !!user; $('#app-view').hidden = !user;
+  if (!user) return;
+  $('#who').textContent = user.email || '';
+  $('#who-av').textContent = ((user.email || 'A')[0] || 'A').toUpperCase();
+  try { const s = await getDoc(cfgRef); cfg = s.exists() ? s.data() : {}; }
+  catch (e) { cfg = {}; toast('Tidak bisa membaca data: ' + (e.code || e.message), true); }
+  await fillAll();
+});
+
+/* ---------------- tab ---------------- */
+function openTab(name) {
+  $$('.tab').forEach((x) => { const on = x.dataset.tab === name; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+  $$('.panel').forEach((p) => { const on = p.id === 'p-' + name; p.hidden = !on; });
+  const t = TITLES[name] || [name, ''];
+  $('#adm-title').textContent = t[0]; $('#adm-sub').textContent = t[1];
+  const m = $('.adm-main'); if (m) m.scrollTop = 0;
+}
+$$('.tab').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
+
+/* tandai "belum disimpan" saat ada ketikan */
+$('#app-view').addEventListener('input', (e) => {
+  const p = e.target.closest && e.target.closest('.panel'); if (!p) return;
+  if (e.target.type === 'file') return;
+  markDirty(p.id.slice(2));
+});
+
+/* ---------------- isi awal ---------------- */
+function pageDefault(sel, attr) {
+  const el = document.querySelector(sel);
+  if (!el) return '';
+  return attr ? (el.getAttribute(attr) || '') : (el.textContent || '');
+}
+
+async function fillAll() {
+  /* Ucapan: kalau belum pernah disimpan, ambil teks yang sedang tampil di halaman ini.
+     (fetch('index.html') GAGAL saat dibuka dari file://, itu penyebab kolom sempat kosong.) */
+  let wishes = cfg.wishes;
+  if (!wishes) {
+    wishes = pageDefault('.wishes-card p').replace(/\s*\n\s*/g, ' ').trim();
+    if (!wishes) {
+      try {
+        const t = await (await fetch('index.html', { cache: 'no-store' })).text();
+        const p = new DOMParser().parseFromString(t, 'text/html').querySelector('.wishes-card p');
+        wishes = p ? p.textContent.replace(/\s*\n\s*/g, ' ').trim() : '';
+      } catch (e) { wishes = ''; }
+    }
+  }
+  $('#wishes').value = wishes || '';
+  $('#subtitle').value = cfg.subtitle ?? (pageDefault('.app-card > p.subtitle').trim() || 'Dibacaaa yaaaaaa!!!');
+  countWishes();
+
+  const m = cfg.music || {};
+  $('#m-url').value = m.url || pageDefault('#bg-audio', 'src') || 'justthewayyouare.mp3';
+  $('#m-title').value = m.title || pageDefault('.track-title').trim();
+  $('#m-artist').value = m.artist || pageDefault('.track-artist').trim();
+  $('#m-prev').src = $('#m-url').value;
+
+  $('#photo-url').value = cfg.photoUrl || pageDefault('.avatar-img', 'src') || 'joee.png';
+  $('#photo-prev').src = $('#photo-url').value;
+
+  gal = normalizeGallery(cfg).map((f, i) => ({ ...f, _open: i === 0 }));
+  renderGal();
+
+  lists = (Array.isArray(cfg.playlists) && cfg.playlists.length ? cfg.playlists : [{ type: 'playlist', id: '2IpBaEcc2hZHxP75Ym9AR4' }]).map((x) => ({ ...x }));
+  renderLists();
+
+  $$('.panel').forEach((p) => markDirty(p.id.slice(2), false));
+  openTab($('.tab.on') ? $('.tab.on').dataset.tab : 'wishes');
+}
+
+/* ---------------- ucapan ---------------- */
+function countWishes() {
+  const v = $('#wishes').value;
+  $('#wishes-count').textContent = v.length.toLocaleString('id-ID') + ' karakter';
+}
+$('#wishes').addEventListener('input', countWishes);
+$('#save-wishes').addEventListener('click', () => save({ wishes: $('#wishes').value.trim(), subtitle: $('#subtitle').value.trim() }, 'Kata-kata', 'wishes'));
+
+/* ---------------- musik ---------------- */
+$('#m-url').addEventListener('change', () => ($('#m-prev').src = $('#m-url').value));
+$('#m-file').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const u = await safeUpload(f, 'music'); if (u) { $('#m-url').value = u; $('#m-prev').src = u; markDirty('music'); toast('File musik terunggah. Klik Simpan.'); }
+  e.target.value = '';
+});
+$('#save-music').addEventListener('click', () => {
+  const url = $('#m-url').value.trim();
+  if (!url) return toast('Isi URL atau unggah file musik dulu.', true);
+  save({ music: { url, title: $('#m-title').value.trim(), artist: $('#m-artist').value.trim() } }, 'Lagu', 'music');
+});
+
+/* ---------------- foto ---------------- */
+$('#photo-url').addEventListener('change', () => ($('#photo-prev').src = $('#photo-url').value));
+$('#photo-file').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const u = await safeUpload(f, 'photo'); if (u) { $('#photo-url').value = u; $('#photo-prev').src = u; markDirty('photo'); toast('Foto terunggah. Klik Simpan.'); }
+  e.target.value = '';
+});
+$('#save-photo').addEventListener('click', () => {
+  const u = $('#photo-url').value.trim();
+  if (!u) return toast('Isi URL atau unggah foto dulu.', true);
+  save({ photoUrl: u }, 'Foto', 'photo');
+});
+
+/* ---------------- gallery (folder + isi) ---------------- */
+function thumb(it) {
+  return isVideo(it.url) || it.type === 'video'
+    ? `<video src="${esc(it.url)}#t=0.1" muted preload="metadata"></video><span class="it-play">${IC.play}</span>`
+    : `<img src="${esc(it.url)}" alt="" loading="lazy">`;
+}
+
+function renderGal() {
+  const total = gal.reduce((n, f) => n + f.items.length, 0);
+  $('#gal-count').textContent = gal.length + ' folder · ' + total + ' berkas';
+  const opts = (cur) => gal.map((g, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${esc(g.name || 'Folder ' + (i + 1))}</option>`).join('');
+
+  $('#gal-list').innerHTML = gal.map((f, fi) => `
+    <article class="gf${f._open ? ' open' : ''}" data-fi="${fi}" data-tone="${esc(f.tone || 'rose')}">
+      <header class="gf-h">
+        <button type="button" class="gf-ico" data-a="f-toggle" aria-label="Buka atau tutup folder">${IC.folder}</button>
+        <input class="gf-name" data-f="name" value="${esc(f.name)}" placeholder="Nama folder" aria-label="Nama folder">
+        <span class="gf-n">${f.items.length}</span>
+        <div class="gf-act">
+          <button type="button" class="mini" data-a="f-up" ${fi === 0 ? 'disabled' : ''} aria-label="Naikkan folder">${IC.up}</button>
+          <button type="button" class="mini" data-a="f-down" ${fi === gal.length - 1 ? 'disabled' : ''} aria-label="Turunkan folder">${IC.down}</button>
+          <button type="button" class="mini danger" data-a="f-del" aria-label="Hapus folder">${IC.del}</button>
+          <button type="button" class="mini chev" data-a="f-toggle" aria-label="Buka atau tutup">${IC.chev}</button>
+        </div>
+      </header>
+      <div class="gf-b">
+        <label class="fld"><span>Deskripsi folder</span>
+          <input type="text" data-f="desc" value="${esc(f.desc)}" placeholder="Keterangan singkat di bawah nama folder"></label>
+        <div class="fld"><span>Warna folder</span>
+          <div class="tones">${TONES.map(([v, l]) => `<button type="button" class="tone${(f.tone || 'rose') === v ? ' on' : ''}" data-a="tone" data-v="${v}" data-tone="${v}" aria-label="${l}" title="${l}"></button>`).join('')}</div></div>
+
+        <div class="fld"><span>Tambah foto / video</span>
+          <div class="add-row">
+            <input type="text" class="gf-new" placeholder="Tempel URL atau path (mis. memories/1.jpg)">
+            <button type="button" class="ab ghost" data-a="i-add">${IC.plus}<b>Tambah</b></button>
+            <label class="ab ghost file">${IC.up2}<b>Unggah</b><input type="file" class="gf-file" accept="image/*,video/*" multiple></label>
+          </div></div>
+
+        <div class="its">${f.items.map((it, ii) => `
+          <div class="it" data-ii="${ii}">
+            <div class="it-th">${thumb(it)}<em>${ii + 1}</em></div>
+            <div class="it-f">
+              <input type="text" data-f="caption" value="${esc(it.caption)}" placeholder="Judul foto (tampil di gallery)" aria-label="Judul foto">
+              <input type="text" class="mono" data-f="url" value="${esc(it.url)}" placeholder="URL atau path" aria-label="URL">
+              <div class="it-o">
+                <select data-f="type" aria-label="Jenis"><option value="image"${it.type !== 'video' ? ' selected' : ''}>Foto</option><option value="video"${it.type === 'video' ? ' selected' : ''}>Video</option></select>
+                <select data-f="size" aria-label="Ukuran">${SIZES.map(([v, l]) => `<option value="${v}"${(it.size || 'normal') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+                <select data-f="move" aria-label="Pindah ke folder" title="Pindah ke folder"><option value="">Pindah ke…</option>${opts(-1)}</select>
+                <span class="sp"></span>
+                <button type="button" class="mini" data-a="i-up" ${ii === 0 ? 'disabled' : ''} aria-label="Naik">${IC.up}</button>
+                <button type="button" class="mini" data-a="i-down" ${ii === f.items.length - 1 ? 'disabled' : ''} aria-label="Turun">${IC.down}</button>
+                <button type="button" class="mini danger" data-a="i-del" aria-label="Hapus">${IC.del}</button>
+              </div>
+            </div>
+          </div>`).join('') || '<p class="hint empty">Folder ini masih kosong. Tambahkan foto atau video di atas.</p>'}</div>
+      </div>
+    </article>`).join('') || '<p class="hint empty">Belum ada folder. Klik &ldquo;Folder baru&rdquo;.</p>';
+}
+
+const galBox = $('#gal-list');
+
+galBox.addEventListener('input', (e) => {
+  const t = e.target, fEl = t.closest('.gf'); if (!fEl || !t.dataset.f) return;
+  const f = gal[+fEl.dataset.fi], iEl = t.closest('.it');
+  if (iEl) {
+    const it = f.items[+iEl.dataset.ii];
+    if (t.dataset.f === 'move') return;
+    it[t.dataset.f] = t.value;
+    if (t.dataset.f === 'url' && isVideo(t.value)) it.type = 'video';
+  } else {
+    f[t.dataset.f] = t.value;
+  }
+});
+
+galBox.addEventListener('change', (e) => {
+  const t = e.target, fEl = t.closest('.gf'); if (!fEl) return;
+  const f = gal[+fEl.dataset.fi], iEl = t.closest('.it');
+
+  if (t.classList.contains('gf-file')) { uploadInto(f, Array.from(t.files)).then(() => { t.value = ''; }); return; }
+  if (!iEl) { if (t.dataset.f === 'name') { renderGal(); } return; }
+
+  const ii = +iEl.dataset.ii;
+  if (t.dataset.f === 'move' && t.value !== '') {
+    const to = gal[+t.value]; if (!to || to === f) return;
+    to.items.push(f.items.splice(ii, 1)[0]); to._open = true;
+    markDirty('gal'); renderGal(); toast('Dipindah ke “' + (to.name || 'folder') + '”.');
+  } else if (t.dataset.f === 'url' || t.dataset.f === 'type') {
+    renderGal();
+  }
+});
+
+galBox.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const fEl = b.closest('.gf'), fi = +fEl.dataset.fi, f = gal[fi], iEl = b.closest('.it'), ii = iEl ? +iEl.dataset.ii : -1;
+  const swap = (arr, i, j) => { [arr[i], arr[j]] = [arr[j], arr[i]]; };
+  const a = b.dataset.a;
+
+  if (a === 'f-toggle') { f._open = !f._open; renderGal(); return; }
+  if (a === 'tone') { f.tone = b.dataset.v; markDirty('gal'); renderGal(); return; }
+  if (a === 'f-up' && fi > 0) swap(gal, fi, fi - 1);
+  else if (a === 'f-down' && fi < gal.length - 1) swap(gal, fi, fi + 1);
+  else if (a === 'f-del') {
+    if (!confirm('Hapus folder “' + (f.name || 'tanpa nama') + '” beserta ' + f.items.length + ' berkas di dalamnya dari daftar?')) return;
+    gal.splice(fi, 1);
+  }
+  else if (a === 'i-up' && ii > 0) swap(f.items, ii, ii - 1);
+  else if (a === 'i-down' && ii < f.items.length - 1) swap(f.items, ii, ii + 1);
+  else if (a === 'i-del') { if (!confirm('Hapus berkas ini dari folder?')) return; f.items.splice(ii, 1); }
+  else if (a === 'i-add') {
+    const inp = $('.gf-new', fEl), u = inp.value.trim(); if (!u) { inp.focus(); return; }
+    f.items.push({ url: u, type: isVideo(u) ? 'video' : 'image', size: 'normal', caption: '' });
+  } else return;
+  markDirty('gal'); renderGal();
+});
+
+async function uploadInto(f, files) {
+  for (const file of files) {
+    const u = await safeUpload(file, 'gallery'); if (!u) break;
+    f.items.push({ url: u, type: file.type.startsWith('video') ? 'video' : 'image', size: 'normal', caption: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') });
+    renderGal();
+  }
+  markDirty('gal'); toast('Unggahan selesai. Klik Simpan Gallery.');
+}
+
+$('#gal-add').addEventListener('click', () => {
+  gal.forEach((g) => (g._open = false));
+  gal.unshift({ id: uid(), name: 'Folder baru', desc: '', tone: TONES[gal.length % TONES.length][0], items: [], _open: true });
+  markDirty('gal'); renderGal();
+  const n = $('.gf .gf-name'); if (n) { n.focus(); n.select(); }
+});
+$('#gal-expand').addEventListener('click', () => {
+  const any = gal.some((g) => !g._open); gal.forEach((g) => (g._open = any)); renderGal();
+  $('#gal-expand b').textContent = any ? 'Tutup semua' : 'Buka semua';
+});
+$('#gal-reset').addEventListener('click', () => {
+  if (!confirm('Kembalikan gallery ke folder bawaan? Perubahanmu yang belum disimpan akan hilang.')) return;
+  gal = normalizeGallery({}).map((f, i) => ({ ...clone(f), _open: i === 0 })); markDirty('gal'); renderGal();
+});
+$('#save-gal').addEventListener('click', () => {
+  const folders = gal.map((f, i) => ({
+    id: f.id || uid(),
+    name: (f.name || '').trim() || 'Folder ' + (i + 1),
+    desc: (f.desc || '').trim(),
+    tone: f.tone || 'rose',
+    items: f.items.filter((x) => x.url && x.url.trim()).map((x) => ({
+      url: x.url.trim(), type: x.type === 'video' ? 'video' : 'image', size: x.size || 'normal', caption: (x.caption || '').trim()
+    }))
+  }));
+  if (!folders.length) return toast('Minimal satu folder.', true);
+  save({ folders }, 'Gallery', 'gal');
+});
+
+/* ---------------- playlist ---------------- */
+function parseSpotify(v) {
+  const m = String(v).match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]+)/);
+  if (m) return { type: m[1], id: m[2] };
+  if (/^[A-Za-z0-9]{16,}$/.test(v.trim())) return { type: 'playlist', id: v.trim() };
+  return null;
+}
+function renderLists() {
+  $('#pl-list').innerHTML = lists.map((x, i) => `<div class="pl-row"><span class="chip">${esc(x.type)}</span><code>${esc(x.id)}</code><button type="button" class="mini danger" data-i="${i}" aria-label="Hapus">${IC.del}</button></div>`).join('') || '<p class="hint empty">Belum ada playlist.</p>';
+}
+$('#pl-list').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; lists.splice(+b.dataset.i, 1); markDirty('pl'); renderLists(); });
+$('#pl-add').addEventListener('click', () => {
+  const p = parseSpotify($('#pl-new').value);
+  if (!p) return toast('Tempel link Spotify (playlist/album/lagu) yang valid.', true);
+  lists.push(p); $('#pl-new').value = ''; markDirty('pl'); renderLists();
+});
+$('#save-pl').addEventListener('click', () => { if (!lists.length) return toast('Minimal satu playlist.', true); save({ playlists: lists }, 'Playlist', 'pl'); });
+
+/* ---------------- password ---------------- */
+$('#save-pass').addEventListener('click', async () => {
+  const u = $('#pw-user').value, d = $('#pw-dev').value;
+  if (!u && !d) return toast('Isi salah satu password baru.', true);
+  if ((u && u.trim().length < 4) || (d && d.trim().length < 4)) return toast('Password minimal 4 karakter.', true);
+  try {
+    const part = {};
+    if (u) part.userPassHash = await hashPassword(u);
+    if (d) part.devPassHash = await hashPassword(d);
+    if (await save(part, 'Password', 'pass')) { $('#pw-user').value = ''; $('#pw-dev').value = ''; }
+  } catch (e) { toast(e.message, true); }
+});
+
+}
+
+/* ---- panel admin di dalam index.html ---- */
+var admInit = false;
+window.openAdmin = function () {
+  var o = document.getElementById('adm'); if (!o) return;
+  o.hidden = false; document.body.style.overflow = 'hidden';
+  if (!admInit) { admInit = true; initAdmin(); }
+};
+window.closeAdmin = function () {
+  var o = document.getElementById('adm'); if (!o) return;
+  if (o.querySelector('.panel.dirty') && !confirm('Ada perubahan yang belum disimpan. Tutup panel admin?')) return;
+  o.hidden = true;
+  document.body.style.overflow = '';
+};
+document.addEventListener('DOMContentLoaded', function () {
+  var b = document.getElementById('adm-btn'); if (!b) return;
+  if (BirthdayGate.isDev() || location.hash === '#admin') b.hidden = false;
+  Array.prototype.forEach.call(document.querySelectorAll('#adm [data-adm="close"]'), function (x) { x.addEventListener('click', closeAdmin); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.getElementById('adm').hidden) closeAdmin(); });
+  if (location.hash === '#admin') openAdmin();
+});
+
+
+/* ============ ISLAND: popup kaca, ikon vektor, pemutar ============ */
+/* =========================================================
+   ISLAND.JS — lapisan perilaku "Dynamic Glass Island" (file baru)
+   Tidak mengubah script.js. Aman bila elemen tidak ada.
+   1. alert() bawaan browser -> popup island dalam halaman
+   2. Emoji / simbol dekoratif -> ikon vektor
+   3. Navigasi mengecil saat scroll
+   4. Pemutar musik: equalizer + waktu (ketuk judul lagu)
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ready = function (fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn();
+  };
+
+  var SVG = function (body, extra) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + body + '</svg>';
+  };
+  var ICON = {
+    message: SVG('<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 11h7M8.5 14h4"/>'),
+    info:    SVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/>'),
+    spark:   SVG('<path d="M12 3l2 5.6L19.6 10.6 14 12.6 12 18.2 10 12.6 4.4 10.6 10 8.6z"/><path d="M19 3v3M17.5 4.5h3"/>'),
+    clock:   SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    chevron: SVG('<path d="M15 5l-7 7 7 7"/>')
+  };
+
+  /* ---------- 1. Popup island (pengganti alert) ---------- */
+  var dlg = null, lastFocus = null, closeHook = null;
+
+  function build() {
+    dlg = document.createElement('div');
+    dlg.className = 'isl-dlg';
+    dlg.setAttribute('aria-hidden', 'true');
+    dlg.innerHTML =
+      '<div class="isl-pop" role="alertdialog" aria-modal="true" aria-labelledby="isl-t" aria-describedby="isl-m">' +
+        '<div class="modal-icon" id="isl-i"></div>' +
+        '<div><h3 id="isl-t"></h3><p id="isl-m"></p></div>' +
+        '<button type="button" class="btn-primary" id="isl-ok">Oke, siap</button>' +
+      '</div>';
+    document.body.appendChild(dlg);
+
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) closeDialog(); });
+    dlg.querySelector('#isl-ok').addEventListener('click', closeDialog);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && dlg.classList.contains('on')) closeDialog();
+    });
+  }
+
+  function openDialog(msg) {
+    if (!dlg) build();
+    var wantsText = /tulis|pesan/i.test(msg);
+    dlg.querySelector('#isl-i').innerHTML = wantsText ? ICON.message : ICON.info;
+    dlg.querySelector('#isl-t').textContent = wantsText ? 'Pesannya masih kosong' : 'Pemberitahuan';
+    dlg.querySelector('#isl-m').textContent = msg;
+    closeHook = wantsText ? function () {
+      var ta = document.getElementById('user-message');
+      if (!ta) return;
+      ta.focus({ preventScroll: false });
+      ta.classList.remove('isl-nudge'); void ta.offsetWidth; ta.classList.add('isl-nudge');
+      setTimeout(function () { ta.classList.remove('isl-nudge'); }, 1400);
+    } : null;
+
+    lastFocus = document.activeElement;
+    dlg.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(function () {
+      dlg.classList.add('on');
+      setTimeout(function () { var b = dlg.querySelector('#isl-ok'); if (b) b.focus({ preventScroll: true }); }, reduce ? 0 : 350);
+    });
+    if (navigator.vibrate) navigator.vibrate(12);
+  }
+
+  function closeDialog() {
+    if (!dlg || !dlg.classList.contains('on')) return;
+    dlg.classList.remove('on');
+    dlg.setAttribute('aria-hidden', 'true');
+    var hook = closeHook; closeHook = null;
+    setTimeout(function () {
+      if (hook) hook(); else if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    }, 120);
+  }
+
+  window.alert = function (msg) {
+    var run = function () { openDialog(String(msg == null ? '' : msg)); };
+    if (document.body) run(); else ready(run);
+  };
+
+  /* ---------- 2. Emoji & simbol -> ikon vektor ---------- */
+  var EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
+
+  /* pesan di halaman kunci (mis. "Isi password dulu yaa 🌸") */
+  if (typeof window.setPassMsg === 'function') {
+    var origMsg = window.setPassMsg;
+    window.setPassMsg = function (t) { origMsg(t ? String(t).replace(EMOJI, '').trim() : t); };
+  }
+
+  function cleanGlyphs() {
+    /* teks "▶ Video" / "▶ Putar Video" tanpa simbol */
+    document.querySelectorAll('.video-badge, .gallery-overlay').forEach(function (el) {
+      if (/▶/.test(el.textContent)) el.textContent = el.textContent.replace(/▶\s*/g, '');
+    });
+    /* tombol "← Kembali" -> ikon chevron */
+    document.querySelectorAll('.nav-btn').forEach(function (b) {
+      var t = b.textContent.trim();
+      if (/^(←|\u2190)/.test(t) && !b.querySelector('svg')) {
+        b.innerHTML = ICON.chevron + '<span>' + t.replace(/^(←|\u2190)\s*/, '') + '</span>';
+      }
+    });
+  }
+
+  function swapModalIcons() {
+    document.querySelectorAll('.modal-icon').forEach(function (el) {
+      if (!el.querySelector('svg')) el.innerHTML = ICON.spark;
+    });
+    /* popup countdown: ikon hati inline -> ikon jam */
+    var n = document.querySelector('.notice-modal-card > div:first-child');
+    if (n && !n.classList.contains('modal-icon')) {
+      n.removeAttribute('style');
+      n.className = 'modal-icon';
+      n.innerHTML = ICON.clock;
+    }
+  }
+
+  /* ---------- 3. Navigasi mengecil saat scroll ---------- */
+  function initCompact() {
+    var on = false, q = false;
+    function upd() {
+      q = false;
+      var s = (window.scrollY || document.documentElement.scrollTop) > 30;
+      if (s !== on) { on = s; document.body.classList.toggle('isl-compact', s); }
+    }
+    window.addEventListener('scroll', function () { if (!q) { q = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+
+  /* ---------- 4. Pemutar musik: equalizer + waktu ---------- */
+  function fmt(s) {
+    if (!isFinite(s)) return '0:00';
+    var m = Math.floor(s / 60), r = Math.floor(s % 60);
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function initPlayer() {
+    var bar = document.querySelector('.audio-player-float');
+    var audio = document.getElementById('bg-audio');
+    if (!bar || !audio) return;
+
+    var info = bar.querySelector('.track-info');
+    var eq = document.createElement('span');
+    eq.className = 'eq'; eq.setAttribute('aria-hidden', 'true');
+    eq.innerHTML = '<i></i><i></i><i></i>';
+    if (info) info.insertAdjacentElement('afterend', eq); else bar.appendChild(eq);
+
+    var time = document.createElement('span');
+    time.className = 'isl-time';
+    time.textContent = '0:00 / 0:00';
+    if (info) info.appendChild(time);
+
+    var paint = function () { time.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration); };
+    audio.addEventListener('timeupdate', function () { if (bar.classList.contains('open')) paint(); });
+
+    if (info) {
+      info.setAttribute('role', 'button');
+      info.setAttribute('tabindex', '0');
+      var toggle = function () { bar.classList.toggle('open'); paint(); };
+      info.addEventListener('click', toggle);
+      info.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    }
+  }
+
+  ready(function () {
+    initCompact();
+    swapModalIcons();
+    cleanGlyphs();
+    initPlayer();
+    document.addEventListener('cms:gallery', cleanGlyphs);
+  });
+})();
