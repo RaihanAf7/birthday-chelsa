@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Our Playlists 🎵</title>
+  <title>Our Playlists</title>
 
   <!-- SKRIP PROTEKSI INSTAN -->
-  <script>
-    if (sessionStorage.getItem('unlocked') !== 'true') {
-      window.location.replace("lock.html");
-    }
-  </script>
+  <script src="script.js"></script>
+  <script>BirthdayGate.guard();</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body style="display: none;" id="main-body">
@@ -22,10 +19,10 @@
   <!-- Top Fixed Navigation Bar -->
   <header class="top-nav-fixed">
     <div class="nav-left">
-      <a href="index.html" class="nav-btn">⬅️ Kembali</a>
+      <a href="index.html" class="nav-btn">&larr; Kembali</a>
     </div>
     <div class="nav-right">
-      <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
+      <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">☾</span></button>
     </div>
   </header>
 
@@ -41,13 +38,12 @@
 
     <!-- FOOTER COPYRIGHT BY RAIHAN -->
     <footer style="margin-top: 30px; padding-top: 15px; border-top: 1px dashed var(--surface-border); font-size: 0.8rem; color: var(--text-sub); text-align: center;">
-      Made with 💖 for Chelsa Jo Agatha<br>
+      Made with ♥ for Chelsa Jo Agatha<br>
       <span style="font-weight: 600; color: var(--accent-pink); letter-spacing: 0.5px;">Copyright © 2026 by Raihan</span>
     </footer>
   </div>
 
-  <script src="script.js"></script>
-  <script src="extras.js"></script>  <!-- TAMBAHAN: amplop, vinyl, swipe galeri, kelopak -->
+  
   <script>
     if (sessionStorage.getItem('unlocked') === 'true') {
       document.getElementById('main-body').style.display = 'flex';
@@ -90,7 +86,7 @@
           
           <!-- TOMBOL AGAR BISA DIPUTAR FULL DI APLIKASI SPOTIFY -->
           <a href="${spotifyUrl}" target="_blank" style="display: block; margin-top: 10px; text-align: center; background: linear-gradient(135deg, var(--accent-pink) 0%, #ff2a5f 100%); color: #fff; padding: 10px; border-radius: 12px; font-weight: 600; text-decoration: none; font-size: 0.85rem; box-shadow: 0 4px 15px var(--accent-glow);">
-            🎧 Putar Full di Aplikasi / Web Spotify
+            Putar Full di Aplikasi / Web Spotify
           </a>
         `;
         container.appendChild(card);
