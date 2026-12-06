@@ -6,52 +6,34 @@
   <title>Restricted Access</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="center-locked-page">
 
-  <!-- Top Right Navigation Bar -->
   <div class="top-nav">
-    <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="Ganti tema"><span id="theme-icon">☾</span></button>
   </div>
 
   <div class="app-card">
     <h1 class="title-serif">Security Lock</h1>
-    <p class="subtitle">Masukkan 6 digit PIN rahasia untuk membuka.</p>
+    <p class="subtitle">Masukkan password rahasia untuk membuka.</p>
 
-    <!-- Display 6 PIN Dots -->
-    <div class="pin-display">
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-    </div>
+    <form class="pass-form" id="pass-form" onsubmit="return submitPassword(event)" autocomplete="off">
+      <div class="pass-field">
+        <input type="password" id="pass-input" placeholder="Password" autocomplete="off"
+               autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Password">
+        <button type="button" class="pass-eye" id="pass-eye" onclick="togglePassVisibility()" aria-label="Tampilkan password">Lihat</button>
+      </div>
+      <p class="pass-msg" id="pass-msg" role="alert"></p>
+      <button type="submit" class="btn-primary" id="pass-btn">Buka</button>
+    </form>
 
-    <!-- Numeric Keypad -->
-    <div class="numpad">
-      <button class="num-btn" onclick="pressNum('1')">1</button>
-      <button class="num-btn" onclick="pressNum('2')">2</button>
-      <button class="num-btn" onclick="pressNum('3')">3</button>
-      <button class="num-btn" onclick="pressNum('4')">4</button>
-      <button class="num-btn" onclick="pressNum('5')">5</button>
-      <button class="num-btn" onclick="pressNum('6')">6</button>
-      <button class="num-btn" onclick="pressNum('7')">7</button>
-      <button class="num-btn" onclick="pressNum('8')">8</button>
-      <button class="num-btn" onclick="pressNum('9')">9</button>
-      <button class="num-btn" onclick="clearPin()">C</button>
-      <button class="num-btn" onclick="pressNum('0')">0</button>
-      <button class="num-btn" onclick="verifyPin()">➔</button>
-    </div>
-
-    <footer style="margin-top: 15px; font-size: 0.75rem; color: var(--text-sub);">
+    <footer style="margin-top: 18px; font-size: 0.75rem; color: var(--text-sub);">
       Protected Security Access
     </footer>
   </div>
 
   <script src="script.js"></script>
-  <script src="extras.js"></script>  <!-- TAMBAHAN: amplop, vinyl, swipe galeri, kelopak -->
 </body>
 </html>
