@@ -6,41 +6,26 @@
   <title>Happy Birthday, Chelsa Jo Agatha</title>
   
   <!-- SKRIP PROTEKSI INSTAN -->
-  <script>
-    if (sessionStorage.getItem('unlocked') !== 'true') {
-      window.location.replace("lock.html");
-    }
-  </script>
+  <script src="script.js"></script>
+  <script>BirthdayGate.guard();</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
   
-  <!-- CSS OPTIMASI SUPAYA TIDAK LAG & SCROLLING HALUS -->
-  <style>
-    .wishes-card {
-      max-height: 280px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      will-change: transform;
-    }
-    .app-card, .gallery-item, .nav-btn, .icon-btn {
-      -webkit-font-smoothing: antialiased;
-      transform: translateZ(0);
-    }
-  </style>
 </head>
 <body style="display: none;" id="main-body">
 
   <header class="top-nav-fixed">
     <div class="nav-left">
       <a href="playlist.html" class="nav-btn">Playlist</a>
-      <a href="memories.html" class="nav-btn">Kenangan</a>
+      <a href="memories.html" class="nav-btn">Gallery</a>
     </div>
     <div class="nav-right">
-      <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span></button>
+      <button class="nav-btn" id="adm-btn" hidden onclick="openAdmin()">Admin</button>
+      <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">☾</span></button>
     </div>
   </header>
 
@@ -49,7 +34,7 @@
       <img src="joee.png" class="avatar-img" alt="Birthday Girl" loading="eager">
     </div>
 
-    <h1 class="title-serif">Happy Birthday,<br><i style="color: var(--accent-pink);">Chelsa Jo Agatha</i> ✨</h1>
+    <h1 class="title-serif">Happy Birthday,<br><i style="color: var(--accent-pink);">Chelsa Jo Agatha</i></h1>
     <p class="subtitle">Dibacaaa yaaaaaa!!!</p>
 
     <!-- Ucapan Kata-Kata (Dioptimasi agar tidak lag) -->
@@ -93,31 +78,31 @@
         Sama satu lagi terakhir inimah.. JANGAN DI SS INI YAA WOK, MALU SOALNYA WKWKWK.. 
         ya semoga joe kedepannya sukses selalu yhh, selalu dimudahkan segala rezeki dan urusannya.. 
         Always be happy yeah joe, ak selalu happy klo liatmu happy.. selalu supportmu yang bikin kamu happyy.. 
-        Oiya jangan lupa liat di kanan atas buat pencet Kenangan yaa dan ada mode gelap jugaa, 
+        Oiya jangan lupa liat di kanan atas buat pencet Gallery yaa dan ada mode gelap jugaa, 
         sama bisa kirim pesan reaksi balasan dibawah yaa, kalo gamau juga gapapaa.. 
         di bagian playlist nanti bisa naruh playlist disitu yaa.. Babayyyyy</p>
     </div>
 
     <!-- FITUR TAMBAHAN: Tombol Pesan Rahasia & Confetti Ulang -->
     <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 25px;">
-      <button class="nav-btn" onclick="showSecretMessage()" style="background: var(--accent-glow); border-color: var(--accent-pink);">💌 Pesan Kecil</button>
-      <button class="nav-btn" onclick="fireMoreConfetti()">🎉 Lempar Bunga</button>
+      <button class="nav-btn" onclick="showSecretMessage()" style="background: var(--accent-glow); border-color: var(--accent-pink);">Pesan Kecil</button>
+      <button class="nav-btn" onclick="fireMoreConfetti()">Lempar Bunga</button>
     </div>
 
     <!-- KOTAK PESAN BALASAN KE WHATSAPP (PINK THEME) -->
     <div class="reply-box" style="margin: 25px 0 15px; text-align: left;">
       <label style="display: block; font-size: 0.88rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px;">
-        💬 Mau balas ucapan atau kirim pesan ke Raihan?
+        Mau balas ucapan atau kirim pesan ke Raihan?
       </label>
       <textarea id="user-message" placeholder="Tulis pesan kamu di sini yaa..." rows="3" style="width: 100%; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--surface-border); background: var(--surface); color: var(--text-main); font-size: 0.9rem; outline: none; resize: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); transition: border-color 0.2s ease, box-shadow 0.2s ease;"></textarea>
       <button class="btn-primary" onclick="sendToWhatsApp()" style="margin-top: 12px; background: linear-gradient(135deg, var(--accent-pink) 0%, #d4637c 100%); box-shadow: 0 8px 25px var(--accent-glow);">
-        💌 Kirim Pesan via WhatsApp
+        Kirim Pesan via WhatsApp
       </button>
     </div>
 
     <!-- FOOTER COPYRIGHT BY RAIHAN -->
     <footer style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed var(--surface-border); font-size: 0.8rem; color: var(--text-sub);">
-      Made with 💖 for Chelsa Jo Agatha<br>
+      Made with ♥ for Chelsa Jo Agatha<br>
       <span style="font-weight: 600; color: var(--accent-pink); letter-spacing: 0.5px;">Copyright © 2026 by Raihan</span>
     </footer>
   </div>
@@ -127,19 +112,151 @@
     <div class="modal-card">
       <div class="modal-icon">🌸</div>
       <h3 class="modal-title">Satu Hal Lagi...</h3>
-      <p class="modal-text">Jangan lupa senyum hari ini yaa Joe! Apapun yang terjadi hari ini, <i>you're doing great as always</i>. ✨</p>
-      <button class="btn-primary" onclick="closeSecretMessage()">Siap, Makasih! 🥰</button>
+      <p class="modal-text">Jangan lupa senyum hari ini yaa Joe! Apapun yang terjadi hari ini, <i>you're doing great as always</i>.</p>
+      <button class="btn-primary" onclick="closeSecretMessage()">Siap, makasih</button>
     </div>
   </div>
 
-  <!-- Audio Efek Suara Tombol & BGM -->
+
+  <!-- PANEL ADMIN (tombol Admin muncul untuk password dev, atau buka index.html#admin) -->
+  <div id="adm" hidden role="dialog" aria-modal="true" aria-label="Panel admin">
+
+    <!-- LOGIN -->
+    <div class="adm-login" id="login-view">
+      <div class="adm-lcard">
+        <button type="button" class="ab ghost adm-x" data-adm="close">Tutup</button>
+        <div class="adm-logo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+        <h1>Admin Panel</h1>
+        <p class="adm-lsub">Masuk dengan akun Firebase milikmu untuk mengatur website.</p>
+        <form id="login-form" autocomplete="on">
+          <label class="fld"><span>Email</span><input type="email" id="login-email" placeholder="nama@email.com" autocomplete="username" required></label>
+          <label class="fld"><span>Password</span><input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" required></label>
+          <p class="pass-msg" id="login-msg" role="alert"></p>
+          <button type="submit" class="ab pri block" id="login-btn"><b>Masuk</b></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- APLIKASI -->
+    <div class="adm-app" id="app-view" hidden>
+
+      <aside class="adm-side">
+        <div class="adm-brand">
+          <span class="adm-logo sm"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
+          <div class="adm-bt"><b>Birthday CMS</b><small>Panel pengaturan</small></div>
+          <div class="adm-topact">
+            <button type="button" class="mini" data-adm="logout" aria-label="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></svg></button>
+            <button type="button" class="mini" data-adm="close" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
+
+        <nav class="adm-nav" role="tablist" aria-label="Menu pengaturan">
+          <button type="button" class="tab on" data-tab="wishes" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg><span>Kata-kata</span></button>
+          <button type="button" class="tab" data-tab="music" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Lagu</span></button>
+          <button type="button" class="tab" data-tab="photo" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><span>Foto</span></button>
+          <button type="button" class="tab" data-tab="gal" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6a2 2 0 0 1 1.5.7L12 7h6.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></svg><span>Gallery</span></button>
+          <button type="button" class="tab" data-tab="pl" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h11M4 17h6"/><path d="M19 8v8.2"/><circle cx="17" cy="16.5" r="2"/></svg><span>Playlist</span></button>
+          <button type="button" class="tab" data-tab="pass" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>Password</span></button>
+        </nav>
+
+        <div class="adm-user">
+          <span class="av" id="who-av">A</span>
+          <div class="adm-ut"><b id="who">admin</b><small>Pengelola website</small></div>
+          <div class="adm-ua">
+            <button type="button" class="ab ghost" data-adm="close"><b>Tutup</b></button>
+            <button type="button" class="ab ghost" data-adm="logout"><b>Keluar</b></button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="adm-main">
+        <header class="adm-top">
+          <div><h2 id="adm-title">Kata-kata</h2><p id="adm-sub"></p></div>
+          <div id="upload-state" role="status"></div>
+        </header>
+
+        <section class="panel" id="p-wishes">
+          <div class="card">
+            <label class="fld" for="subtitle" style="margin-top:0"><span>Teks kecil di bawah judul</span></label>
+            <input type="text" id="subtitle" placeholder="Dibacaaa yaaaaaa!!!">
+            <div class="fld-row"><label class="fld" for="wishes"><span>Isi surat</span></label><em id="wishes-count" class="cnt"></em></div>
+            <textarea id="wishes" placeholder="Tulis suratnya di sini…"></textarea>
+            <p class="hint">Baris baru dipertahankan. Teks ini tampil di kertas surat pada halaman utama.</p>
+          </div>
+          <div class="adm-save"><span class="sv-state">Semua sudah tersimpan</span><button type="button" class="ab pri sv-btn" id="save-wishes"><b>Simpan</b></button></div>
+        </section>
+
+        <section class="panel" id="p-music" hidden>
+          <div class="card">
+            <label class="fld" style="margin-top:0"><span>URL / path lagu</span><input type="text" id="m-url" placeholder="justthewayyouare.mp3"></label>
+            <div class="two">
+              <label class="fld"><span>Judul</span><input type="text" id="m-title"></label>
+              <label class="fld"><span>Artis</span><input type="text" id="m-artist"></label>
+            </div>
+            <audio class="prev" id="m-prev" controls preload="none"></audio>
+            <div class="row"><label class="ab ghost file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><b>Unggah mp3</b><input type="file" id="m-file" accept="audio/*"></label></div>
+            <p class="hint">Tempel URL file mp3 atau unggah file baru. Lagu berganti otomatis di semua halaman.</p>
+          </div>
+          <div class="adm-save"><span class="sv-state">Semua sudah tersimpan</span><button type="button" class="ab pri sv-btn" id="save-music"><b>Simpan</b></button></div>
+        </section>
+
+        <section class="panel" id="p-photo" hidden>
+          <div class="card">
+            <label class="fld" style="margin-top:0"><span>URL / path foto</span><input type="text" id="photo-url" placeholder="joee.png"></label>
+            <div class="photo-box"><img class="prev" id="photo-prev" alt="Pratinjau foto"></div>
+            <div class="row"><label class="ab ghost file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><b>Unggah foto</b><input type="file" id="photo-file" accept="image/*"></label></div>
+            <p class="hint">Dipakai di kartu ulang tahun dan animasi pembuka countdown.</p>
+          </div>
+          <div class="adm-save"><span class="sv-state">Semua sudah tersimpan</span><button type="button" class="ab pri sv-btn" id="save-photo"><b>Simpan</b></button></div>
+        </section>
+
+        <section class="panel" id="p-gal" hidden>
+          <div class="card gal-tools">
+            <div class="gal-sum"><b id="gal-count">0 folder</b><small>Klik folder untuk membuka isinya. Judul foto tampil di halaman Gallery.</small></div>
+            <div class="gal-btns">
+              <button type="button" class="ab pri" id="gal-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><b>Folder baru</b></button>
+              <button type="button" class="ab ghost" id="gal-expand"><b>Buka semua</b></button>
+              <button type="button" class="ab ghost" id="gal-reset"><b>Bawaan</b></button>
+            </div>
+          </div>
+          <div id="gal-list"></div>
+          <div class="adm-save"><span class="sv-state">Semua sudah tersimpan</span><button type="button" class="ab pri sv-btn" id="save-gal"><b>Simpan Gallery</b></button></div>
+        </section>
+
+        <section class="panel" id="p-pl" hidden>
+          <div class="card">
+            <div class="add-row">
+              <input type="text" id="pl-new" placeholder="https://open.spotify.com/playlist/...">
+              <button type="button" class="ab ghost" id="pl-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><b>Tambah</b></button>
+            </div>
+            <div id="pl-list"></div>
+            <p class="hint">Tempel link playlist, album, atau lagu dari Spotify.</p>
+          </div>
+          <div class="adm-save"><span class="sv-state">Semua sudah tersimpan</span><button type="button" class="ab pri sv-btn" id="save-pl"><b>Simpan Playlist</b></button></div>
+        </section>
+
+        <section class="panel" id="p-pass" hidden>
+          <div class="card">
+            <label class="fld" style="margin-top:0"><span>Password baru untuk Chelsa</span><input type="password" id="pw-user" autocomplete="new-password" placeholder="Kosongkan bila tidak diubah"></label>
+            <label class="fld"><span>Password baru untuk dev (Raihan, melewati hitung mundur)</span><input type="password" id="pw-dev" autocomplete="new-password" placeholder="Kosongkan bila tidak diubah"></label>
+            <p class="hint">Yang disimpan hanya hash SHA-256, bukan teks asli. Huruf besar/kecil tidak berpengaruh.</p>
+          </div>
+          <div class="adm-save"><span class="sv-state">Isi salah satu untuk mengganti</span><button type="button" class="ab pri sv-btn" id="save-pass"><b>Simpan Password</b></button></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+<!-- Audio Efek Suara Tombol & BGM -->
   <audio id="pop-sound" src="pop.mp3" preload="auto"></audio>
   <audio id="bg-audio" loop src="justthewayyouare.mp3"></audio>
 
   <!-- Floating Audio Player -->
   <div class="audio-player-float">
     <button class="play-btn-circle" onclick="toggleAudio()">
-      <span id="play-icon">⏸</span>
+      <span id="play-icon">❚❚</span>
     </button>
     <div class="track-info">
       <span class="track-title">Just The Way You Are</span>
@@ -147,8 +264,7 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
-  <script src="extras.js"></script>  <!-- TAMBAHAN: amplop, vinyl, swipe galeri, kelopak -->
+  
   <script>
     if (sessionStorage.getItem('unlocked') === 'true') {
       document.getElementById('main-body').style.display = 'flex';
@@ -176,11 +292,12 @@
       }
 
       // Menjalankan animasi bunga konfeti dengan performa ringan
-      confetti({
+      if (typeof confetti === 'function') confetti({
         particleCount: 60,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#e07a93', '#d4af37', '#ffffff']
+        colors: ['#f2457f', '#ff7aa8', '#ffd0e0', '#ffffff'],
+        disableForReducedMotion: true
       });
     }
 
