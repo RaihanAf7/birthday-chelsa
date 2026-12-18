@@ -3,7 +3,7 @@
 Website spesial bertema luxury pink yang dibuat khusus untuk merayakan ulang tahun Chelsa Jo Agatha
 
 ## 🚀 Live Demo
-Akses website live melalui Vercel: [birthday-chelsa.vercel.app](https://birthday-chelsa.vercel.app)
+Akses website live melalui Vercel: [birthdaychelsa.vercel.app](https://birthdaychelsa.vercel.app)
 
 ## ✨ Fitur Utama
 - 🔐 **Lock Screen**: Halaman proteksi PIN rahasia untuk menjaga privasi sebelum masuk ke website.
