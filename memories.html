@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gallery</title>
+
+  <!-- SKRIP PROTEKSI INSTAN -->
+  <script src="script.js"></script>
+  <script>BirthdayGate.guard();</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="display: none;" id="main-body">
+
+  <!-- Top Fixed Navigation Bar -->
+  <header class="top-nav-fixed">
+    <div class="nav-left">
+      <a href="index.html" class="nav-btn">&larr; Kembali</a>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" onclick="toggleTheme()"><span id="theme-icon">☾</span></button>
+    </div>
+  </header>
+
+  <!-- KARTU KONTEN UTAMA GALERI -->
+  <div class="app-card memory-card-wide">
+    <h1 class="title-serif">Gallery</h1>
+    <p class="subtitle">Semua foto dan video kita. Ketuk salah satu untuk melihat ukuran penuh.</p>
+
+    <!-- SEMUA FOTO & VIDEO, langsung terbuka -->
+    <div id="all-grid"></div>
+
+    <!-- FOOTER COPYRIGHT -->
+    <footer style="margin-top: 30px; padding-top: 15px; border-top: 1px dashed var(--surface-border); font-size: 0.8rem; color: var(--text-sub); text-align: center;">
+      Made with ♥ for Chelsa Jo Agatha<br>
+      <span style="font-weight: 600; color: var(--accent-pink); letter-spacing: 0.5px;">Copyright © 2026 by Raihan</span>
+    </footer>
+  </div>
+
+  <!-- POP-UP MODAL LIGHTBOX -->
+  <div class="lightbox-modal" id="lightbox" onclick="closeLightbox(event)">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="lightbox-content" id="lightbox-img" style="display: none;">
+    <video class="lightbox-content" id="lightbox-video" controls style="display: none;"></video>
+    <div class="lb-caption" id="lightbox-caption" style="display: none;"></div>
+  </div>
+
+  <!-- Floating Audio Player -->
+  <div class="audio-player-float">
+    <button class="play-btn-circle" onclick="toggleAudio()">
+      <span id="play-icon">❚❚</span>
+    </button>
+    <div class="track-info">
+      <span class="track-title">Just The Way You Are</span>
+      <span class="track-artist">Bruno Mars</span>
+    </div>
+  </div>
+
+  <audio id="bg-audio" loop src="justthewayyouare.mp3"></audio>
+
+  
+  <script>
+    if (sessionStorage.getItem('unlocked') === 'true') {
+      document.getElementById('main-body').style.display = 'flex';
+    }
+
+    let wasAudioPlayingBeforeVideo = false;
+
+    function openMediaLightbox(element, type) {
+      const modal = document.getElementById('lightbox');
+      const modalImg = document.getElementById('lightbox-img');
+      const modalVideo = document.getElementById('lightbox-video');
+      const bgAudio = document.getElementById('bg-audio');
+
+      if (!modal) return;
+
+      document.body.style.overflow = 'hidden';
+      modal.classList.add('active');
+
+      const capEl = document.getElementById('lightbox-caption');
+      if (capEl) {
+        capEl.textContent = element.dataset.caption || '';
+        capEl.style.display = capEl.textContent ? 'block' : 'none';
+      }
+
+      if (type === 'image') {
+        const img = element.querySelector('img');
+        modalImg.src = img.src;
+        modalImg.style.display = 'block';
+        modalVideo.style.display = 'none';
+        modalVideo.pause();
+        modalVideo.src = "";
+      } else if (type === 'video') {
+        const video = element.querySelector('video');
+        
+        modalVideo.style.display = 'block';
+        modalImg.style.display = 'none';
+        
+        modalVideo.src = video.getAttribute('src') || video.dataset.src || video.src;
+        modalVideo.load();
+
+        if (bgAudio && !bgAudio.paused) {
+          wasAudioPlayingBeforeVideo = true;
+          bgAudio.pause();
+          const playIcon = document.getElementById('play-icon');
+          if (playIcon) playIcon.textContent = '▶';
+        } else {
+          wasAudioPlayingBeforeVideo = false;
+        }
+
+        const playPromise = modalVideo.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(err => console.log("Autoplay video terhalang:", err));
+        }
+      }
+    }
+
+    function closeLightbox(event) {
+      if (event && event.target.tagName === 'VIDEO') return;
+
+      const modal = document.getElementById('lightbox');
+      const modalVideo = document.getElementById('lightbox-video');
+      const bgAudio = document.getElementById('bg-audio');
+      
+      if (modal) {
+        modal.classList.remove('active');
+      }
+      
+      if (modalVideo) {
+        modalVideo.pause();
+        modalVideo.currentTime = 0;
+        modalVideo.src = "";
+      }
+
+      document.body.style.overflow = 'auto';
+
+      if (wasAudioPlayingBeforeVideo && bgAudio) {
+        bgAudio.play().then(() => {
+          const playIcon = document.getElementById('play-icon');
+          if (playIcon) playIcon.textContent = '❚❚';
+        }).catch(err => console.log("Audio resume error:", err));
+        wasAudioPlayingBeforeVideo = false;
+      }
+    }
+  </script>
+</body>
+</html>

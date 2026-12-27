@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You!</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="script.js"></script>
+  <script>BirthdayGate.guard();</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #you-stage { width:100%; height:min(60vh,560px); touch-action:pan-y; cursor:grab; user-select:none; }
+    #you-stage:active { cursor:grabbing; }
+    #you-stage.flat { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; touch-action:auto; align-items:center; }
+    #you-stage.flat img { height:80%; scroll-snap-align:center; border:10px solid #fff; border-radius:8px; }
+    .you-nav { display:flex; gap:16px; justify-content:center; }
+    .you-nav button { width:56px; height:56px; border-radius:50%; border:0; background:var(--grad-btn); color:#fff; font-size:1.8rem; cursor:pointer; }
+    .mem-stats { display:none !important; }
+  </style>
+</head>
+<body style="display:none" id="main-body">
+  <header class="top-nav-fixed"><div class="nav-right"><button class="icon-btn" onclick="toggleTheme()" aria-label="Ganti tema"><span id="theme-icon">☾</span></button></div></header>
+  <div class="app-card memory-card-wide">
+    <h1 class="title-serif">You!</h1>
+    <p class="subtitle" style="text-align:center">Geser ke kanan atau kiri. Ketuk fotonya biar muter.</p>
+    <div id="you-stage"></div>
+    <div class="you-nav"><button type="button" id="prev" aria-label="Sebelumnya">‹</button><button type="button" id="next" aria-label="Berikutnya">›</button></div>
+  </div>
+  <div class="audio-player-float" hidden></div>
+  <script>
+  document.getElementById('main-body').style.display = 'flex';
+
+  /* diisi otomatis dari folder foto-you */
+  var FOTO = [];
+
+  function mulai() {
+    var stage = document.getElementById('you-stage');
+    function flat() {
+      stage.className = 'flat'; stage.textContent = '';
+      FOTO.forEach(function (u) { var i = new Image(); i.src = u; i.alt = ''; stage.appendChild(i); });
+      var go = function (d) { stage.scrollBy({ left: d * 260, behavior: 'smooth' }); };
+      document.getElementById('prev').onclick = function () { go(-1); };
+      document.getElementById('next').onclick = function () { go(1); };
+    }
+    if (!window.THREE || !window.gsap) return flat();
+    var renderer;
+    try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { return flat(); }
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    stage.appendChild(renderer.domElement);
+
+    var N = FOTO.length, step = Math.PI * 2 / N, R = Math.max(5, N * 0.62);
+    var cards = FOTO.map(function (url, i) {
+      var c = document.createElement('canvas'); c.width = 512; c.height = 660;
+      var g = c.getContext('2d');
+      var paint = function (img) {
+        g.fillStyle = '#fffdfd'; g.fillRect(0, 0, 512, 660);
+        g.fillStyle = '#f4c3cf'; g.fillRect(28, 28, 456, 540);
+        if (img) {
+          var s = Math.max(456 / img.width, 540 / img.height), w = 456 / s, h = 540 / s;
+          g.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 28, 28, 456, 540);
+        }
+        else { g.fillStyle = '#87606a'; g.font = '600 30px sans-serif'; g.textAlign = 'center'; g.fillText(url, 256, 300); }
+      };
+      paint();
+      var tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+      var img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = function () { paint(img); tex.needsUpdate = true; };
+      img.src = url;
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.87, 16, 1),
+        new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true }));
+      m.userData = { spin: 0, fly: calm ? 0 : 1 };
+      scene.add(m);
+      if (!calm) gsap.to(m.userData, { fly: 0, duration: 1.6, delay: i * 0.1, ease: 'expo.out' });
+      return m;
+    });
+
+    var pos = { a: 0 }, last = 0, bend = 0, drag = null;
+    function snap(a) {
+      gsap.to(pos, { a: Math.round(a / step) * step, duration: calm ? 0 : 1.3, ease: 'elastic.out(1, 0.75)', overwrite: true });
+    }
+    function move(d) { snap(Math.round(pos.a / step) * step - d * step); }
+    document.getElementById('prev').onclick = function () { move(-1); };
+    document.getElementById('next').onclick = function () { move(1); };
+    addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') move(-1); if (e.key === 'ArrowRight') move(1); });
+
+    stage.addEventListener('pointerdown', function (e) {
+      gsap.killTweensOf(pos);
+      drag = { x: e.clientX, a: pos.a, px: e.clientX, v: 0, far: 0 };
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      pos.a = drag.a + (e.clientX - drag.x) * 0.006;
+      drag.v = e.clientX - drag.px; drag.px = e.clientX;
+      drag.far = Math.max(drag.far, Math.abs(e.clientX - drag.x));
+    });
+    function up(e) {
+      if (!drag) return;
+      if (e.type === 'pointerup' && drag.far < 6) {
+        var i = ((Math.round(-pos.a / step) % N) + N) % N;
+        gsap.to(cards[i].userData, { spin: '+=' + Math.PI * 2, duration: 1.1, ease: 'back.out(1.4)' });
+      }
+      snap(pos.a + drag.v * 0.03);
+      drag = null;
+    }
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+
+    function size() {
+      var w = stage.clientWidth, h = stage.clientHeight;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(w, h);
+      cam.aspect = w / h;
+      /* di layar sempit kamera mundur supaya foto depan tetap utuh */
+      cam.position.z = R + Math.max(7, 5.2 / cam.aspect);
+      cam.updateProjectionMatrix();
+    }
+    size(); addEventListener('resize', size);
+
+    (function frame(t) {
+      requestAnimationFrame(frame);
+      var v = pos.a - last; last = pos.a;
+      bend += (Math.max(-0.5, Math.min(0.5, v * 8)) - bend) * 0.12;
+      cards.forEach(function (m, i) {
+        var a = i * step + pos.a, u = m.userData, front = Math.max(0, Math.cos(a));
+        var bob = calm ? 0 : Math.sin((t || 0) * 0.0012 + i * 1.7) * 0.22;
+        m.position.set(Math.sin(a) * R, bob + u.fly * (i % 2 ? 9 : -9), Math.cos(a) * R);
+        m.rotation.set(0, a + u.spin + u.fly * 4, calm ? 0 : Math.sin((t || 0) * 0.0007 + i) * 0.05 - bend * 0.25);
+        m.scale.setScalar(1 + Math.pow(front, 8) * 0.18);
+        m.material.opacity = 0.3 + 0.7 * (Math.cos(a) + 1) / 2;
+        /* foto melengkung seperti kertas saat digeser */
+        var p = m.geometry.attributes.position;
+        for (var k = 0; k < p.count; k++) p.setZ(k, calm ? 0 : Math.pow(p.getX(k) / 1.5, 2) * bend * 1.4);
+        p.needsUpdate = true;
+      });
+      renderer.render(scene, cam);
+    })(0);
+  }
+
+  /* nama foto bebas: semua gambar di folder foto-you ikut tampil */
+  var GAMBAR = /\.(jpe?g|png|webp)$/i;
+  function pakai(nama) {
+    nama.filter(function (n, i) { return GAMBAR.test(n) && nama.indexOf(n) === i; })
+      .sort().forEach(function (n) { FOTO.push('foto-you/' + encodeURIComponent(n)); });
+    return FOTO.length > 0;
+  }
+  window.addEventListener('DOMContentLoaded', function () {
+    /* 1) daftar folder dari Live Server, 2) daftar.json untuk hosting online */
+    fetch('foto-you/', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (html) {
+        var links = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a[href]');
+        var nama = Array.prototype.map.call(links, function (a) {
+          return decodeURIComponent(a.getAttribute('href').split('?')[0].split('/').pop());
+        });
+        if (pakai(nama)) return;
+        return fetch('foto-you/daftar.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(pakai);
+      })
+      .catch(function () {})
+      .then(function () {
+        if (!FOTO.length) FOTO.push('foto-you (kosong)');
+        mulai();
+      });
+  });
+  </script>
+</body>
+</html>
