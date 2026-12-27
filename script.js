@@ -13,6 +13,9 @@ if (typeof window === 'undefined') {
    ########################################################## */
 
 
+/* true kalau halaman ini tampil di dalam index.html (supaya musik tidak putus) */
+var EMBED = window.self !== window.top;
+
 /* mode hemat: dipasang SEKARANG (sebelum efek lain membaca kelasnya) */
 (function () {
   var n = navigator, d = document.documentElement;
@@ -108,7 +111,7 @@ window.CLOUDINARY_CONFIG = {
     var unlocked = false;
     try { unlocked = sessionStorage.getItem('unlocked') === 'true'; } catch (e) {}
     if (!unlocked) { go('lock.html'); return; }
-    if (isDev() || hasRevisit()) return;
+    if (EMBED || isDev() || hasRevisit()) return;
 
     function check() {
       if (getState().status !== 'open') go('countdown.html');
@@ -555,7 +558,7 @@ function relockPage() {
 
 /* KUNCI KETAT SAAT REFRESH / DITUTUP (TAPI AMAN SAAT PINDAH HALAMAN) */
 window.addEventListener('beforeunload', () => {
-  if (!isNavigating) {
+  if (!isNavigating && !EMBED) {
     sessionStorage.removeItem('unlocked');
     sessionStorage.removeItem('revisit');
   }
@@ -2104,7 +2107,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (i === page) a.setAttribute('aria-current', 'page');
       nav.appendChild(a);
     });
-    document.body.appendChild(nav);
+    if (!EMBED) document.body.appendChild(nav);
 
     /* surat panjang dibagi jadi paragraf pendek; kata-katanya tidak diubah */
     var p = document.querySelector('.wishes-card p');
@@ -2147,6 +2150,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio.remove(); }
     old.remove();
 
+    if (EMBED) return; /* pemutar hanya ada di halaman induk */
+
     var cfg = window.CMS && window.CMS.config;
     var pl = (cfg && cfg.playlists && cfg.playlists[0]) || { type: 'playlist', id: '2IpBaEcc2hZHxP75Ym9AR4' };
 
@@ -2173,4 +2178,155 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   if (document.readyState === 'complete') init(); else addEventListener('load', init);
+})();
+
+
+/* ============ MUSIK TIDAK PUTUS: halaman lain dibuka di atas index.html ============ */
+(function () {
+  'use strict';
+  var HALAMAN = /^(index|memories|playlist|you)\.html$/;
+
+  /* tangkap klik menu lebih dulu daripada efek transisi halaman */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.ctrlKey || e.metaKey) return;
+    var href = a.getAttribute('href');
+    if (!HALAMAN.test(href)) return;
+    if (EMBED) {
+      e.preventDefault(); e.stopPropagation();
+      parent.postMessage({ buka: href }, '*');
+    } else if (document.querySelector('.wishes-card')) {
+      e.preventDefault(); e.stopPropagation();
+      if (href !== sekarang) { history.pushState({ hal: href }, ''); tampil(href); }
+    }
+  }, true);
+
+  if (EMBED) {
+    /* sembunyikan menu bawah saat foto/video dibuka penuh */
+    document.addEventListener('DOMContentLoaded', function () {
+      var lb = document.getElementById('lightbox');
+      if (lb) new MutationObserver(function () {
+        parent.postMessage({ penuh: lb.classList.contains('active') }, '*');
+      }).observe(lb, { attributes: true, attributeFilter: ['class'] });
+    });
+    return;
+  }
+
+  var sekarang = 'index.html', bingkai = null;
+  var css = document.createElement('style');
+  css.textContent =
+    '.shell{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1002;background:var(--bg-base)}' +
+    'body.shell-open{overflow:hidden}' +
+    'body.shell-open .dock{z-index:1003}' +
+    'body.shell-open .sp-panel{z-index:1004}body.shell-open .sp-btn{z-index:1005}' +
+    'body.shell-full .dock,body.shell-full .sp-btn,body.shell-full .sp-panel{display:none}';
+  document.head.appendChild(css);
+
+  function tampil(href) {
+    sekarang = href;
+    if (bingkai) { bingkai.remove(); bingkai = null; }
+    document.body.classList.remove('shell-full');
+    document.body.classList.toggle('shell-open', href !== 'index.html');
+    if (href !== 'index.html') {
+      bingkai = document.createElement('iframe');
+      bingkai.className = 'shell';
+      bingkai.title = 'Halaman';
+      bingkai.allow = 'autoplay; encrypted-media; fullscreen';
+      bingkai.src = href;
+      document.body.appendChild(bingkai);
+    }
+    var menu = document.querySelectorAll('.dock a');
+    Array.prototype.forEach.call(menu, function (a) {
+      if (a.getAttribute('href') === href) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  addEventListener('popstate', function (e) {
+    if (document.querySelector('.wishes-card')) tampil((e.state && e.state.hal) || 'index.html');
+  });
+  addEventListener('message', function (e) {
+    if (!bingkai || e.source !== bingkai.contentWindow || !e.data) return;
+    if (HALAMAN.test(e.data.buka)) { history.pushState({ hal: e.data.buka }, ''); tampil(e.data.buka); }
+    if ('penuh' in e.data) document.body.classList.toggle('shell-full', !!e.data.penuh);
+  });
+})();
+
+
+/* ============ KUNCI SURAT & PESAN KECIL ============ */
+/* - Di luar hari ulang tahun: terkunci, muncul hitung mundur.
+   - Saat hari ulang tahun: minta PIN.
+   - Login password dev: kolom PIN selalu muncul (untuk tes).
+   Catatan: kunci ini di sisi browser, bukan pengaman sungguhan. */
+(function () {
+  'use strict';
+  var PIN_SURAT = '191919'; /* ganti PIN di sini */
+
+  function init() {
+    var amplop = function () { return document.querySelector('.envelope'); };
+    if (!document.querySelector('.wishes-card')) return;
+
+    var terbuka = false, lanjut = null, timer = null;
+    var modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.innerHTML =
+      '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="kc-judul">' +
+        '<h3 class="modal-title" id="kc-judul"></h3>' +
+        '<p class="modal-text" id="kc-teks"></p>' +
+        '<p class="modal-text" id="kc-waktu" style="font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums"></p>' +
+        '<form id="kc-form" autocomplete="off">' +
+          '<input id="kc-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 6 angka" aria-label="PIN" ' +
+          'style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:8px;text-align:center;letter-spacing:.3em;font-size:1.1rem;border-radius:14px;border:1px solid var(--surface-border);background:var(--surface);color:var(--text-main)">' +
+          '<p class="pass-msg" id="kc-salah" role="alert"></p>' +
+          '<button type="submit" class="btn-primary">Buka</button>' +
+        '</form>' +
+        '<button type="button" class="nav-btn" id="kc-tutup" style="margin-top:10px">Tutup</button>' +
+      '</div>';
+    document.body.appendChild(modal);
+    var $ = function (id) { return modal.querySelector('#' + id); };
+
+    function isi() {
+      var s = BirthdayGate.getState(), hari = s.status === 'open';
+      $('kc-judul').textContent = hari ? 'Selamat ulang tahun!' : 'Belum bisa dibuka';
+      $('kc-teks').textContent = hari ? 'Masukkan PIN untuk membuka.' :
+        'Bagian ini terbuka lagi pada ' + BirthdayGate.formatDate(s.target) + '.';
+      $('kc-waktu').hidden = hari;
+      $('kc-form').hidden = !hari && !BirthdayGate.isDev();
+      if (!hari) {
+        var d = Math.max(0, s.target - Date.now());
+        $('kc-waktu').textContent = Math.floor(d / 864e5) + ' hari ' + Math.floor(d % 864e5 / 36e5) + ' jam ' +
+          Math.floor(d % 36e5 / 6e4) + ' menit ' + Math.floor(d % 6e4 / 1e3) + ' detik';
+      }
+    }
+    function tutup() { modal.classList.remove('active'); clearInterval(timer); }
+    function minta(aksi) {
+      lanjut = aksi;
+      $('kc-pin').value = ''; $('kc-salah').textContent = '';
+      isi(); clearInterval(timer); timer = setInterval(isi, 1000);
+      modal.classList.add('active');
+    }
+
+    $('kc-tutup').addEventListener('click', tutup);
+    modal.addEventListener('click', function (e) { if (e.target === modal) tutup(); });
+    $('kc-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if ($('kc-pin').value !== PIN_SURAT) { $('kc-salah').textContent = 'PIN salah.'; $('kc-pin').value = ''; return; }
+      terbuka = true; tutup(); if (lanjut) lanjut();
+    });
+
+    /* amplop surat: dicegat sebelum animasi buka jalan */
+    document.addEventListener('click', function (e) {
+      if (terbuka || !e.target.closest || !e.target.closest('.envelope')) return;
+      e.stopPropagation();
+      minta(function () { amplop().click(); });
+    }, true);
+
+    /* tombol Pesan Kecil */
+    var asli = window.showSecretMessage;
+    window.showSecretMessage = function () {
+      if (terbuka) return asli();
+      minta(asli);
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
