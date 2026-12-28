@@ -16,6 +16,18 @@ if (typeof window === 'undefined') {
 /* true kalau halaman ini tampil di dalam index.html (supaya musik tidak putus) */
 var EMBED = window.self !== window.top;
 
+/* tata letak baru dipasang sejak <body> muncul, supaya tampilan lama tidak sempat kelihatan */
+(function () {
+  function pasang() {
+    if (!document.body) return false;
+    if (document.body.id === 'main-body') document.body.classList.add('has-dock');
+    return true;
+  }
+  if (pasang()) return;
+  var mo = new MutationObserver(function () { if (pasang()) mo.disconnect(); });
+  mo.observe(document.documentElement, { childList: true });
+})();
+
 /* mode hemat: dipasang SEKARANG (sebelum efek lain membaca kelasnya) */
 (function () {
   var n = navigator, d = document.documentElement;
@@ -2322,4 +2334,49 @@ document.addEventListener('DOMContentLoaded', function () {
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* ============ Tombol About di menu bawah ============ */
+(function () {
+  'use strict';
+  var ISI = [
+    ['Nama web', 'birthdaychelsa.vercel.app'],
+    ['Untuk', 'Chelsa Jo Agatha (Joee)'],
+    ['Dibuat oleh', 'Raihan Akhdan Fadhillah (Hann)'],
+    ['Tujuan', 'Kado ulang tahun digital sekaligus arsip ucapan yang bisa dibuka kembali kapan saja.'],
+    ['Cerita singkat', 'Bentuk terima kasih atas pertemanan dan hubungan baik selama perkuliahan'],
+    ['Kredit', 'Made with ♥ for Chelsa Jo Agatha — Copyright © 2026 by Raihan']
+  ];
+
+  function init() {
+    var nav = document.querySelector('.dock');
+    if (!nav) return;
+
+    var modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.innerHTML =
+      '<div class="modal-card about-card" role="dialog" aria-modal="true" aria-labelledby="about-judul">' +
+        '<h3 class="modal-title" id="about-judul">About</h3><dl></dl>' +
+        '<button type="button" class="btn-primary">Tutup</button>' +
+      '</div>';
+    var dl = modal.querySelector('dl');
+    ISI.forEach(function (x) {
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = x[0]; dd.textContent = x[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    document.body.appendChild(modal);
+
+    var tombol = document.createElement('button');
+    tombol.type = 'button'; tombol.textContent = 'About';
+    tombol.setAttribute('aria-haspopup', 'dialog');
+    nav.appendChild(tombol);
+
+    function tutup() { modal.classList.remove('active'); }
+    tombol.addEventListener('click', function () { modal.classList.add('active'); });
+    modal.querySelector('.btn-primary').addEventListener('click', tutup);
+    modal.addEventListener('click', function (e) { if (e.target === modal) tutup(); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
+  }
+  if (document.readyState === 'complete') init(); else addEventListener('load', init);
 })();
