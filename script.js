@@ -16,6 +16,18 @@ if (typeof window === 'undefined') {
 /* true kalau halaman ini tampil di dalam index.html (supaya musik tidak putus) */
 var EMBED = window.self !== window.top;
 
+/* tata letak baru dipasang sejak <body> muncul, supaya tampilan lama tidak sempat kelihatan */
+(function () {
+  function pasang() {
+    if (!document.body) return false;
+    if (document.body.id === 'main-body') document.body.classList.add('has-dock');
+    return true;
+  }
+  if (pasang()) return;
+  var mo = new MutationObserver(function () { if (pasang()) mo.disconnect(); });
+  mo.observe(document.documentElement, { childList: true });
+})();
+
 /* mode hemat: dipasang SEKARANG (sebelum efek lain membaca kelasnya) */
 (function () {
   var n = navigator, d = document.documentElement;
