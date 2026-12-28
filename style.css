@@ -2376,3 +2376,35 @@ body#main-body .memory-card-wide:has(.playlists-grid) .mem-stats { display:none;
 @media (max-width: 600px) {
   #all-grid .story-media { columns:1; max-width:260px; margin-inline:auto; }
 }
+
+/* ============ LIQUID GLASS: menu bawah + tombol musik ============ */
+.dock, .sp-btn {
+  background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.18) 45%, rgba(255,214,224,.28));
+  -webkit-backdrop-filter:blur(14px) saturate(180%);
+  backdrop-filter:blur(14px) saturate(180%);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95), inset 0 -6px 12px rgba(255,255,255,.22), 0 10px 30px -8px rgba(120,45,65,.35);
+}
+.dock a[aria-current] {
+  background:linear-gradient(135deg, rgba(217,112,138,.88), rgba(196,86,115,.72));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.6), 0 4px 12px -4px rgba(196,86,115,.6);
+}
+/* tombol musik: bulat, ikon saja, di tengah atas menu */
+.sp-btn, .sp-btn:active {
+  left:50%; translate:-50% 0; bottom:calc(82px + env(safe-area-inset-bottom));
+  width:54px; height:54px; min-height:0; padding:0; border-radius:50%;
+  display:grid; place-items:center; font-size:0; color:var(--accent-pink);
+}
+.sp-btn::before {
+  content:""; width:24px; height:24px; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18V5l12-2v13' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18V5l12-2v13' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.sp-btn[aria-expanded="true"]::before { content:"✕"; width:auto; height:auto; background:none; -webkit-mask:none; mask:none; font:700 1.3rem var(--font-body); }
+.sp-panel { left:50%; translate:-50% 12px; bottom:calc(146px + env(safe-area-inset-bottom)); }
+.sp-panel.on { translate:-50% 0; }
+html[data-theme="dark"] :is(.dock, .sp-btn) {
+  background:linear-gradient(135deg, rgba(255,255,255,.16), rgba(52,33,37,.45));
+  border-color:rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.28), 0 10px 30px -8px rgba(0,0,0,.6);
+}
