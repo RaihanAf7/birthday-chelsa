@@ -18,6 +18,15 @@
     .you-nav { display:flex; gap:16px; justify-content:center; }
     .you-nav button { width:56px; height:56px; border-radius:50%; border:0; background:var(--grad-btn); color:#fff; font-size:1.8rem; cursor:pointer; }
     .mem-stats { display:none !important; }
+    /* halaman statis: tidak bisa di-scroll, hanya foto yang digeser */
+    html, body#main-body { height:100%; overflow:hidden !important; overscroll-behavior:none; }
+    html body#main-body { min-height:0; box-sizing:border-box; padding:64px 16px calc(140px + env(safe-area-inset-bottom)) !important; }
+    body#main-body .app-card { display:flex; flex-direction:column; flex:1 1 0; min-height:0; margin:0 auto; }
+    body#main-body .app-card h1.title-serif { font-size:clamp(1.8rem,6vh,3.4rem); margin:0; }
+    body#main-body .app-card p.subtitle { margin:4px auto; }
+    body#main-body #you-stage { flex:1 1 0; height:auto; min-height:0; overflow:hidden; touch-action:none; }
+    body#main-body #you-stage canvas { display:block; }
+    body#main-body #you-stage.flat { overflow-x:auto; overflow-y:hidden; touch-action:pan-x; }
   </style>
 </head>
 <body style="display:none" id="main-body">
