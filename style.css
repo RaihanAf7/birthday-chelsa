@@ -2371,3 +2371,8 @@ body#main-body .memory-card-wide:has(.playlists-grid) .mem-stats { display:none;
 .sp-panel iframe { display:block; width:100%; height:min(352px,55vh); border:0; border-radius:16px; }
 @media (min-width:860px) { .sp-btn { bottom:16px; } .sp-panel { bottom:76px; } }
 .dock { grid-template-columns:repeat(4,1fr); width:min(440px,calc(100% - 24px)); }
+
+/* Kenangan di HP: foto & video ukuran sedang, di tengah */
+@media (max-width: 600px) {
+  #all-grid .story-media { columns:1; max-width:260px; margin-inline:auto; }
+}
