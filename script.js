@@ -16,18 +16,6 @@ if (typeof window === 'undefined') {
 /* true kalau halaman ini tampil di dalam index.html (supaya musik tidak putus) */
 var EMBED = window.self !== window.top;
 
-/* tata letak baru dipasang sejak <body> muncul, supaya tampilan lama tidak sempat kelihatan */
-(function () {
-  function pasang() {
-    if (!document.body) return false;
-    if (document.body.id === 'main-body') document.body.classList.add('has-dock');
-    return true;
-  }
-  if (pasang()) return;
-  var mo = new MutationObserver(function () { if (pasang()) mo.disconnect(); });
-  mo.observe(document.documentElement, { childList: true });
-})();
-
 /* mode hemat: dipasang SEKARANG (sebelum efek lain membaca kelasnya) */
 (function () {
   var n = navigator, d = document.documentElement;
@@ -675,7 +663,7 @@ function toggleAudio() {
 
 function initContinuousAudio() {
   const audio = document.getElementById('bg-audio');
-  if (!audio) return;
+  if (!audio || EMBED) return;
 
   const savedTime = localStorage.getItem('audio_current_time');
   if (savedTime) {
@@ -2152,101 +2140,19 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 
-/* ============ MUSIK: pemutar YouTube / Spotify ============ */
+/* ============ MUSIK MP3: hanya diputar di halaman induk ============ */
 (function () {
   'use strict';
-  /* TEMPEL LINK PLAYLIST YOUTUBE / YT MUSIC DI ANTARA TANDA KUTIP
-     contoh: 'https://music.youtube.com/playlist?list=PLxxxxxxxx' */
-  var YT_PLAYLIST = '';
-
-  /* video YouTube harus tetap terlihat, jadi panel hanya dikecilkan (200x200) */
-  function pemutarYouTube(btn, panel, id) {
-    panel.classList.add('yt');
-    var stop = document.createElement('button');
-    stop.type = 'button'; stop.className = 'yt-stop'; stop.textContent = 'Matikan musik';
-    function label(besar) {
-      btn.setAttribute('aria-expanded', String(besar));
-      btn.setAttribute('aria-label', besar ? 'Kecilkan pemutar' : 'Buka pemutar musik');
-    }
-    btn.addEventListener('click', function () {
-      if (!panel.firstChild) {
-        var f = document.createElement('iframe');
-        f.title = 'Pemutar YouTube';
-        f.allow = 'autoplay; encrypted-media';
-        f.referrerPolicy = 'strict-origin-when-cross-origin';
-        /* mulai dari lagu yang ada di link (v=...), lalu lanjut ke playlist */
-        var v = (YT_PLAYLIST.match(/[?&]v=([\w-]{11})/) || [])[1] || 'videoseries';
-        f.src = 'https://www.youtube.com/embed/' + v + '?list=' + id + '&autoplay=1&playsinline=1&enablejsapi=1' +
-          (location.protocol.indexOf('http') === 0 ? '&origin=' + encodeURIComponent(location.origin) : '');
-        panel.appendChild(f); panel.appendChild(stop);
-        lompatiYangDiblokir(f);
-        panel.classList.add('on'); panel.classList.remove('mini');
-        label(true);
-        return;
-      }
-      label(!panel.classList.toggle('mini'));
-    });
-    /* lagu yang tidak bisa diputar dilewati (maksimal 5 kali berturut-turut) */
-    function lompatiYangDiblokir(f) {
-      function pasang() {
-        var gagal = 0;
-        if (!f.isConnected) return;
-        new YT.Player(f, { events: {
-          onError: function (e) { if (gagal++ < 5) setTimeout(function () { e.target.nextVideo(); }, 800); },
-          onStateChange: function (e) { if (e.data === 1) gagal = 0; }
-        } });
-      }
-      if (window.YT && window.YT.Player) return pasang();
-      window.onYouTubeIframeAPIReady = pasang;
-      if (!document.getElementById('yt-api')) {
-        var t = document.createElement('script');
-        t.id = 'yt-api'; t.src = 'https://www.youtube.com/iframe_api';
-        document.head.appendChild(t);
-      }
-    }
-    stop.addEventListener('click', function () {
-      panel.textContent = ''; panel.classList.remove('on', 'mini'); label(false);
-    });
-  }
-  function init() {
-    var old = document.querySelector('.audio-player-float');
-    if (!old) return;
+  if (!EMBED) return;
+  /* halaman di dalam bingkai tidak boleh punya pemutar sendiri (supaya lagu tidak dobel).
+     Didaftarkan saat DOMContentLoaded, setelah elemen audio dan pemutar selesai dibaca. */
+  function buang() {
     var audio = document.getElementById('bg-audio');
-    if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio.remove(); }
-    old.remove();
-
-    if (EMBED) return; /* pemutar hanya ada di halaman induk */
-
-    var cfg = window.CMS && window.CMS.config;
-    var pl = (cfg && cfg.playlists && cfg.playlists[0]) || { type: 'playlist', id: '2IpBaEcc2hZHxP75Ym9AR4' };
-
-    var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'sp-btn'; btn.textContent = '♫ Pilih lagu';
-    btn.setAttribute('aria-expanded', 'false');
-    var panel = document.createElement('div');
-    panel.className = 'sp-panel';
-    document.body.appendChild(panel);
-    document.body.appendChild(btn);
-
-    /* pakai YouTube kalau link sudah diisi; kalau kosong tetap Spotify */
-    var yt = (YT_PLAYLIST.match(/[?&]list=([\w-]+)/) || YT_PLAYLIST.match(/^([\w-]{12,})$/) || [])[1];
-    if (yt) return pemutarYouTube(btn, panel, yt);
-
-    btn.addEventListener('click', function () {
-      /* dimuat saat pertama dibuka; setelah ditutup lagunya tetap jalan */
-      if (!panel.firstChild) {
-        var f = document.createElement('iframe');
-        f.src = 'https://open.spotify.com/embed/' + encodeURIComponent(pl.type) + '/' + encodeURIComponent(pl.id);
-        f.title = 'Pemutar Spotify';
-        f.allow = 'autoplay; encrypted-media';
-        panel.appendChild(f);
-      }
-      var open = panel.classList.toggle('on');
-      btn.textContent = open ? 'Tutup' : '♫ Pilih lagu';
-      btn.setAttribute('aria-expanded', String(open));
-    });
+    var bar = document.querySelector('.audio-player-float');
+    if (audio) { audio.pause(); audio.remove(); }
+    if (bar) bar.remove();
   }
-  if (document.readyState === 'complete') init(); else addEventListener('load', init);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buang); else buang();
 })();
 
 
@@ -2275,7 +2181,9 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('DOMContentLoaded', function () {
       var lb = document.getElementById('lightbox');
       if (lb) new MutationObserver(function () {
-        parent.postMessage({ penuh: lb.classList.contains('active') }, '*');
+        var aktif = lb.classList.contains('active');
+        var video = document.getElementById('lightbox-video');
+        parent.postMessage({ penuh: aktif, video: !!(aktif && video && video.style.display === 'block') }, '*');
       }).observe(lb, { attributes: true, attributeFilter: ['class'] });
     });
     return;
@@ -2287,11 +2195,26 @@ document.addEventListener('DOMContentLoaded', function () {
     '.shell{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1002;background:var(--bg-base)}' +
     'body.shell-open{overflow:hidden}' +
     'body.shell-open .dock{z-index:1003}' +
-    'body.shell-open .sp-panel{z-index:1004}body.shell-open .sp-btn{z-index:1005}' +
-    'body.shell-full .dock,body.shell-full .sp-btn,body.shell-full .sp-panel{display:none}';
+    'body.shell-open .audio-player-float{z-index:1004}' +
+    'body.shell-full .dock,body.shell-full .audio-player-float{display:none}';
   document.head.appendChild(css);
 
+  /* lagu dijeda selama video diputar, lalu dilanjutkan */
+  var dijeda = false;
+  function aturVideo(main) {
+    var audio = document.getElementById('bg-audio');
+    var ikon = document.getElementById('play-icon');
+    if (!audio) return;
+    if (main && !audio.paused) {
+      dijeda = true; audio.pause(); if (ikon) ikon.textContent = '▶';
+    } else if (!main && dijeda) {
+      dijeda = false;
+      audio.play().then(function () { if (ikon) ikon.textContent = '❚❚'; }).catch(function () {});
+    }
+  }
+
   function tampil(href) {
+    aturVideo(false);
     sekarang = href;
     if (bingkai) { bingkai.remove(); bingkai = null; }
     document.body.classList.remove('shell-full');
@@ -2318,6 +2241,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!bingkai || e.source !== bingkai.contentWindow || !e.data) return;
     if (HALAMAN.test(e.data.buka)) { history.pushState({ hal: e.data.buka }, ''); tampil(e.data.buka); }
     if ('penuh' in e.data) document.body.classList.toggle('shell-full', !!e.data.penuh);
+    if ('video' in e.data) aturVideo(!!e.data.video);
   });
 })();
 
@@ -2398,50 +2322,4 @@ document.addEventListener('DOMContentLoaded', function () {
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();
-
-
-/* ============ Tombol About di menu bawah ============ */
-(function () {
-  'use strict';
-  var ISI = [
-    ['Nama web', 'birthdaychelsa.vercel.app'],
-    ['Untuk', 'Chelsa Jo Agatha (Joee)'],
-    ['Dibuat oleh', 'Raihan Akhdan Fadhillah (Hann)'],
-    ['Tujuan', 'Kado ulang tahun digital sekaligus arsip ucapan yang bisa dibuka kembali kapan saja.'],
-    ['Cerita singkat', 'Bentuk terima kasih atas pertemanan dan hubungan baik selama perkuliahan'],
-    ['Kredit', 'Made with ♥ for Chelsa Jo Agatha — Copyright © 2026 by Raihan']
-  ];
-
-  function init() {
-    var nav = document.querySelector('.dock');
-    if (!nav) return;
-
-    var modal = document.createElement('div');
-    modal.className = 'modal-overlay';
-    modal.innerHTML =
-      '<div class="modal-card about-card" role="dialog" aria-modal="true" aria-labelledby="about-judul">' +
-        '<h3 class="modal-title" id="about-judul">About</h3><dl></dl>' +
-        '<button type="button" class="btn-primary">Tutup</button>' +
-      '</div>';
-    var dl = modal.querySelector('dl');
-    ISI.forEach(function (x) {
-      var dt = document.createElement('dt'), dd = document.createElement('dd');
-      dt.textContent = x[0]; dd.textContent = x[1];
-      dl.appendChild(dt); dl.appendChild(dd);
-    });
-    document.body.appendChild(modal);
-
-    var tombol = document.createElement('button');
-    tombol.type = 'button'; tombol.textContent = 'About';
-    tombol.setAttribute('aria-haspopup', 'dialog');
-    nav.appendChild(tombol);
-
-    function tutup() { modal.classList.remove('active'); }
-    tombol.addEventListener('click', function () { modal.classList.add('active'); });
-    modal.querySelector('.btn-primary').addEventListener('click', tutup);
-    modal.addEventListener('click', function (e) { if (e.target === modal) tutup(); });
-    addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
-  }
-  if (document.readyState === 'complete') init(); else addEventListener('load', init);
 })();
