@@ -2371,3 +2371,109 @@ body#main-body .memory-card-wide:has(.playlists-grid) .mem-stats { display:none;
 .sp-panel iframe { display:block; width:100%; height:min(352px,55vh); border:0; border-radius:16px; }
 @media (min-width:860px) { .sp-btn { bottom:16px; } .sp-panel { bottom:76px; } }
 .dock { grid-template-columns:repeat(4,1fr); width:min(440px,calc(100% - 24px)); }
+
+
+/* ============ LIQUID GLASS: menu bawah + tombol musik ============ */
+.dock, .sp-btn {
+  background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.18) 45%, rgba(255,214,224,.28));
+  -webkit-backdrop-filter:blur(14px) saturate(180%);
+  backdrop-filter:blur(14px) saturate(180%);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95), inset 0 -6px 12px rgba(255,255,255,.22), 0 10px 30px -8px rgba(120,45,65,.35);
+}
+.dock a[aria-current] {
+  background:linear-gradient(135deg, rgba(217,112,138,.88), rgba(196,86,115,.72));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.6), 0 4px 12px -4px rgba(196,86,115,.6);
+}
+/* tombol musik: bulat, ikon saja, di tengah atas menu */
+.sp-btn, .sp-btn:active {
+  left:50%; translate:-50% 0; bottom:calc(82px + env(safe-area-inset-bottom));
+  width:54px; height:54px; min-height:0; padding:0; border-radius:50%;
+  display:grid; place-items:center; font-size:0; color:var(--accent-pink);
+}
+.sp-btn::before {
+  content:""; width:24px; height:24px; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18V5l12-2v13' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18V5l12-2v13' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.sp-btn[aria-expanded="true"]::before { content:"✕"; width:auto; height:auto; background:none; -webkit-mask:none; mask:none; font:700 1.3rem var(--font-body); }
+.sp-panel { left:50%; translate:-50% 12px; bottom:calc(146px + env(safe-area-inset-bottom)); }
+.sp-panel.on { translate:-50% 0; }
+html[data-theme="dark"] :is(.dock, .sp-btn) {
+  background:linear-gradient(135deg, rgba(255,255,255,.16), rgba(52,33,37,.45));
+  border-color:rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.28), 0 10px 30px -8px rgba(0,0,0,.6);
+}
+
+/* ============ Ikon & teks tombol pas di tengah ============ */
+.sp-btn, .icon-btn, .nav-btn, .btn-primary, .month-chips button, .lb-nav, body#main-body .you-nav button {
+  display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1; gap:0;
+}
+.btn-primary[hidden], .nav-btn[hidden] { display:none; }
+.sp-btn { display:flex; }
+.sp-btn::before { flex:none; }
+/* panah You! digambar sendiri supaya benar-benar di tengah */
+body#main-body .you-nav button { font-size:0; padding:0; }
+body#main-body .you-nav button::before { content:""; width:11px; height:11px; border:solid currentColor; border-width:0 0 3px 3px; rotate:45deg; translate:2px 0; }
+body#main-body .you-nav #next::before { rotate:225deg; translate:-2px 0; }
+
+/* ============ Liquid glass untuk tombol lainnya ============ */
+html body :is(.icon-btn, .nav-btn, .month-chips button, .lb-nav, .pass-eye),
+html body .btn-primary, html body#main-body .you-nav button, html body .spotify-embed-card a {
+  -webkit-backdrop-filter:blur(14px) saturate(180%);
+  backdrop-filter:blur(14px) saturate(180%);
+  border:1px solid rgba(255,255,255,.65) !important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9), inset 0 -6px 12px rgba(255,255,255,.18), 0 8px 22px -8px rgba(120,45,65,.4) !important;
+}
+html body :is(.icon-btn, .nav-btn, .month-chips button, .pass-eye) {
+  background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.18) 45%, rgba(255,214,224,.3));
+}
+/* tombol utama: kaca bernuansa pink */
+html body .btn-primary, html body#main-body .you-nav button, html body .spotify-embed-card a {
+  background:linear-gradient(135deg, rgba(228,128,151,.9), rgba(196,86,115,.72)) !important; color:#fff;
+}
+html[data-theme="dark"] body :is(.icon-btn, .nav-btn, .month-chips button, .pass-eye) {
+  background:linear-gradient(135deg, rgba(255,255,255,.16), rgba(52,33,37,.45));
+}
+html[data-theme="dark"] body :is(.icon-btn, .nav-btn, .month-chips button, .lb-nav, .pass-eye, .btn-primary) { border-color:rgba(255,255,255,.2) !important; }
+/* tombol play di video */
+html body .gallery-item.video-item::after {
+  background-color:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.75);
+  -webkit-backdrop-filter:blur(8px) saturate(180%); backdrop-filter:blur(8px) saturate(180%);
+}
+
+/* ============ Kenangan di HP: 3 foto ke samping ============ */
+@media (max-width: 600px) {
+  #all-grid .story { padding-left:20px; }
+  #all-grid .story-media { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  #all-grid .gallery-item { margin:0; aspect-ratio:3/4; border-radius:12px; border-width:2px; rotate:none; }
+  #all-grid .gallery-item :is(img,video) { width:100%; height:100%; min-height:0; aspect-ratio:auto; object-fit:cover; }
+  /* keterangan tetap muncul saat foto diketuk */
+  #all-grid .gallery-item .gallery-caption, #all-grid .gallery-item.has-cap::before { display:none; }
+  html body #all-grid .gallery-item.video-item::after { width:34px; height:34px; margin:-17px 0 0 -17px; background-size:14px; }
+}
+
+
+/* ============ Pemutar YouTube ============ */
+.sp-panel.yt iframe { height:240px; }
+html body .sp-panel.yt.mini { left:12px; translate:0 0; width:200px; }
+html body .sp-panel.yt.mini iframe { height:200px; }
+.yt-stop { display:block; margin:8px auto 0; min-height:40px; padding:0 16px; border-radius:999px; border:1px solid rgba(255,255,255,.65); background:var(--surface-solid); color:var(--text-main); font:600 .8rem var(--font-body); cursor:pointer; }
+/* tetap terlihat saat foto/video dibuka penuh */
+html body.shell-full .sp-panel.yt.on { display:block; }
+
+/* ============ Logo tombol musik: buket tulip ============ */
+html body .sp-btn::before {
+  content:""; width:44px; height:44px; border-radius:50%; -webkit-mask:none; mask:none;
+  background:url("data:image/jpeg;base64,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") center/cover no-repeat;
+}
+html body .sp-btn[aria-expanded="true"]::before { content:"✕"; width:auto; height:auto; background:none; }
+
+/* ============ About ============ */
+html body .dock { grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; }
+.dock a, .dock button { display:grid; place-items:center; min-height:48px; border-radius:999px; font:700 .78rem var(--font-body); }
+.dock button { border:0; background:none; padding:0; color:var(--text-sub); cursor:pointer; }
+.about-card { max-height:80vh; overflow-y:auto; }
+.about-card dl { text-align:left; margin:0 0 18px; }
+.about-card dt { font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-pink); }
+.about-card dd { margin:2px 0 12px; font-size:.92rem; line-height:1.5; color:var(--text-main); overflow-wrap:anywhere; }
