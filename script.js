@@ -2145,7 +2145,7 @@ document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   /* TEMPEL LINK PLAYLIST YOUTUBE / YT MUSIC DI ANTARA TANDA KUTIP
      contoh: 'https://music.youtube.com/playlist?list=PLxxxxxxxx' */
-  var YT_PLAYLIST = 'https://music.youtube.com/playlist?list=PLAxrq1HENrjM';
+  var YT_PLAYLIST = 'https://music.youtube.com/watch?v=7Pz0-EdN2o8&list=PLAxrq1HENrjM';
 
   /* video YouTube harus tetap terlihat, jadi panel hanya dikecilkan (200x200) */
   function pemutarYouTube(btn, panel, id) {
@@ -2162,14 +2162,36 @@ document.addEventListener('DOMContentLoaded', function () {
         f.title = 'Pemutar YouTube';
         f.allow = 'autoplay; encrypted-media';
         f.referrerPolicy = 'strict-origin-when-cross-origin';
-        f.src = 'https://www.youtube.com/embed/videoseries?list=' + id + '&autoplay=1&playsinline=1';
+        /* mulai dari lagu yang ada di link (v=...), lalu lanjut ke playlist */
+        var v = (YT_PLAYLIST.match(/[?&]v=([\w-]{11})/) || [])[1] || 'videoseries';
+        f.src = 'https://www.youtube.com/embed/' + v + '?list=' + id + '&autoplay=1&playsinline=1&enablejsapi=1' +
+          (location.protocol.indexOf('http') === 0 ? '&origin=' + encodeURIComponent(location.origin) : '');
         panel.appendChild(f); panel.appendChild(stop);
+        lompatiYangDiblokir(f);
         panel.classList.add('on'); panel.classList.remove('mini');
         label(true);
         return;
       }
       label(!panel.classList.toggle('mini'));
     });
+    /* lagu yang tidak bisa diputar dilewati (maksimal 5 kali berturut-turut) */
+    function lompatiYangDiblokir(f) {
+      function pasang() {
+        var gagal = 0;
+        if (!f.isConnected) return;
+        new YT.Player(f, { events: {
+          onError: function (e) { if (gagal++ < 5) setTimeout(function () { e.target.nextVideo(); }, 800); },
+          onStateChange: function (e) { if (e.data === 1) gagal = 0; }
+        } });
+      }
+      if (window.YT && window.YT.Player) return pasang();
+      window.onYouTubeIframeAPIReady = pasang;
+      if (!document.getElementById('yt-api')) {
+        var t = document.createElement('script');
+        t.id = 'yt-api'; t.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(t);
+      }
+    }
     stop.addEventListener('click', function () {
       panel.textContent = ''; panel.classList.remove('on', 'mini'); label(false);
     });
