@@ -2372,10 +2372,6 @@ body#main-body .memory-card-wide:has(.playlists-grid) .mem-stats { display:none;
 @media (min-width:860px) { .sp-btn { bottom:16px; } .sp-panel { bottom:76px; } }
 .dock { grid-template-columns:repeat(4,1fr); width:min(440px,calc(100% - 24px)); }
 
-/* Kenangan di HP: foto & video ukuran sedang, di tengah */
-@media (max-width: 600px) {
-  #all-grid .story-media { columns:1; max-width:260px; margin-inline:auto; }
-}
 
 /* ============ LIQUID GLASS: menu bawah + tombol musik ============ */
 .dock, .sp-btn {
@@ -2407,4 +2403,52 @@ html[data-theme="dark"] :is(.dock, .sp-btn) {
   background:linear-gradient(135deg, rgba(255,255,255,.16), rgba(52,33,37,.45));
   border-color:rgba(255,255,255,.18);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.28), 0 10px 30px -8px rgba(0,0,0,.6);
+}
+
+/* ============ Ikon & teks tombol pas di tengah ============ */
+.sp-btn, .icon-btn, .nav-btn, .btn-primary, .month-chips button, .lb-nav, body#main-body .you-nav button {
+  display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1; gap:0;
+}
+.btn-primary[hidden], .nav-btn[hidden] { display:none; }
+.sp-btn { display:flex; }
+.sp-btn::before { flex:none; }
+/* panah You! digambar sendiri supaya benar-benar di tengah */
+body#main-body .you-nav button { font-size:0; padding:0; }
+body#main-body .you-nav button::before { content:""; width:11px; height:11px; border:solid currentColor; border-width:0 0 3px 3px; rotate:45deg; translate:2px 0; }
+body#main-body .you-nav #next::before { rotate:225deg; translate:-2px 0; }
+
+/* ============ Liquid glass untuk tombol lainnya ============ */
+html body :is(.icon-btn, .nav-btn, .month-chips button, .lb-nav, .pass-eye),
+html body .btn-primary, html body#main-body .you-nav button, html body .spotify-embed-card a {
+  -webkit-backdrop-filter:blur(14px) saturate(180%);
+  backdrop-filter:blur(14px) saturate(180%);
+  border:1px solid rgba(255,255,255,.65) !important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9), inset 0 -6px 12px rgba(255,255,255,.18), 0 8px 22px -8px rgba(120,45,65,.4) !important;
+}
+html body :is(.icon-btn, .nav-btn, .month-chips button, .pass-eye) {
+  background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.18) 45%, rgba(255,214,224,.3));
+}
+/* tombol utama: kaca bernuansa pink */
+html body .btn-primary, html body#main-body .you-nav button, html body .spotify-embed-card a {
+  background:linear-gradient(135deg, rgba(228,128,151,.9), rgba(196,86,115,.72)) !important; color:#fff;
+}
+html[data-theme="dark"] body :is(.icon-btn, .nav-btn, .month-chips button, .pass-eye) {
+  background:linear-gradient(135deg, rgba(255,255,255,.16), rgba(52,33,37,.45));
+}
+html[data-theme="dark"] body :is(.icon-btn, .nav-btn, .month-chips button, .lb-nav, .pass-eye, .btn-primary) { border-color:rgba(255,255,255,.2) !important; }
+/* tombol play di video */
+html body .gallery-item.video-item::after {
+  background-color:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.75);
+  -webkit-backdrop-filter:blur(8px) saturate(180%); backdrop-filter:blur(8px) saturate(180%);
+}
+
+/* ============ Kenangan di HP: 3 foto ke samping ============ */
+@media (max-width: 600px) {
+  #all-grid .story { padding-left:20px; }
+  #all-grid .story-media { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  #all-grid .gallery-item { margin:0; aspect-ratio:3/4; border-radius:12px; border-width:2px; rotate:none; }
+  #all-grid .gallery-item :is(img,video) { width:100%; height:100%; min-height:0; aspect-ratio:auto; object-fit:cover; }
+  /* keterangan tetap muncul saat foto diketuk */
+  #all-grid .gallery-item .gallery-caption, #all-grid .gallery-item.has-cap::before { display:none; }
+  html body #all-grid .gallery-item.video-item::after { width:34px; height:34px; margin:-17px 0 0 -17px; background-size:14px; }
 }
