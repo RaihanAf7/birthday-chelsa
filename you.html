@@ -110,7 +110,9 @@
       if (!drag) return;
       if (e.type === 'pointerup' && drag.far < 6) {
         var i = ((Math.round(-pos.a / step) % N) + N) % N;
-        gsap.to(cards[i].userData, { spin: '+=' + Math.PI * 2, duration: 1.1, ease: 'back.out(1.4)' });
+        /* selalu berhenti di kelipatan 1 putaran penuh, jadi foto tetap lurus walau diketuk berkali-kali */
+        var u = cards[i].userData, putaran = Math.PI * 2;
+        gsap.to(u, { spin: (Math.floor(u.spin / putaran + 0.001) + 1) * putaran, duration: 1.1, ease: 'back.out(1.4)', overwrite: 'auto' });
       }
       snap(pos.a + drag.v * 0.03);
       drag = null;
