@@ -134,7 +134,6 @@
       transform: scale(0); transition: transform .85s cubic-bezier(.7, 0, .3, 1);
       will-change: transform; pointer-events: none;
     }
-    [data-theme="dark"] .intro-wipe { background: radial-gradient(circle, #3e242a, #25181b); }
     .intro-overlay.wipe .intro-wipe { transform: scale(1); }
 
     @keyframes iUp  { to { opacity: 1; transform: none; } }
@@ -149,7 +148,6 @@
 
   <div class="top-nav">
     <button class="nav-btn" onclick="relockPage()">Kembali ke Lock</button>
-    <button class="icon-btn" onclick="toggleTheme()" aria-label="Ganti tema"><span id="theme-icon">☾</span></button>
   </div>
 
   <div class="app-card">
