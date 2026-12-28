@@ -2140,9 +2140,40 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 
-/* ============ MUSIK: pemutar Spotify, tanpa file MP3 ============ */
+/* ============ MUSIK: pemutar YouTube / Spotify ============ */
 (function () {
   'use strict';
+  /* TEMPEL LINK PLAYLIST YOUTUBE / YT MUSIC DI ANTARA TANDA KUTIP
+     contoh: 'https://music.youtube.com/playlist?list=PLxxxxxxxx' */
+  var YT_PLAYLIST = 'https://music.youtube.com/playlist?list=PLAxrq1HENrjM';
+
+  /* video YouTube harus tetap terlihat, jadi panel hanya dikecilkan (200x200) */
+  function pemutarYouTube(btn, panel, id) {
+    panel.classList.add('yt');
+    var stop = document.createElement('button');
+    stop.type = 'button'; stop.className = 'yt-stop'; stop.textContent = 'Matikan musik';
+    function label(besar) {
+      btn.setAttribute('aria-expanded', String(besar));
+      btn.setAttribute('aria-label', besar ? 'Kecilkan pemutar' : 'Buka pemutar musik');
+    }
+    btn.addEventListener('click', function () {
+      if (!panel.firstChild) {
+        var f = document.createElement('iframe');
+        f.title = 'Pemutar YouTube';
+        f.allow = 'autoplay; encrypted-media';
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.src = 'https://www.youtube.com/embed/videoseries?list=' + id + '&autoplay=1&playsinline=1';
+        panel.appendChild(f); panel.appendChild(stop);
+        panel.classList.add('on'); panel.classList.remove('mini');
+        label(true);
+        return;
+      }
+      label(!panel.classList.toggle('mini'));
+    });
+    stop.addEventListener('click', function () {
+      panel.textContent = ''; panel.classList.remove('on', 'mini'); label(false);
+    });
+  }
   function init() {
     var old = document.querySelector('.audio-player-float');
     if (!old) return;
@@ -2162,6 +2193,10 @@ document.addEventListener('DOMContentLoaded', function () {
     panel.className = 'sp-panel';
     document.body.appendChild(panel);
     document.body.appendChild(btn);
+
+    /* pakai YouTube kalau link sudah diisi; kalau kosong tetap Spotify */
+    var yt = (YT_PLAYLIST.match(/[?&]list=([\w-]+)/) || YT_PLAYLIST.match(/^([\w-]{12,})$/) || [])[1];
+    if (yt) return pemutarYouTube(btn, panel, yt);
 
     btn.addEventListener('click', function () {
       /* dimuat saat pertama dibuka; setelah ditutup lagunya tetap jalan */
